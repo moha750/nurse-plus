@@ -1,6 +1,6 @@
 # Nurse Plus runner
 
-A 3D hospital-corridor running game with quiz stops. Static files, no build step: open `index.html` from any web server.
+A 3D hospital-corridor running game with quiz questions: the run slows, the corridor empties, and the player answers within 30 seconds by moving to an answer lane. Static files, no build step: open `index.html` from any web server.
 
 - `questions.js` picks questions; `data/ch1.json` to `data/ch6.json` hold the December Recall Book's 1,684 questions with options, answers and reasons, and `data/fig/` its 56 question figures.
 - `catalog.js` holds the book's chapter and topic names with their question counts.
