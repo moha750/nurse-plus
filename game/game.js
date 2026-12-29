@@ -1,4 +1,4 @@
-import {createLook} from './look.js';
+import {createLook} from './look2/look.js';
 import {CHAPTERS} from './catalog.js';
 import {draw,available,answered,DEMO} from './questions.js';
 const $=i=>document.getElementById(i),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),damp=(a,b,k,dt)=>b+(a-b)*Math.exp(-k*dt);
@@ -165,4 +165,4 @@ function step(dt,real=dt){
 }
 const loop=now=>{const dt=Math.min((now-last)/1000||.016,.05);const real=Math.min((now-last)/1000||.016,1);last=now;if(!window.FREEZE)step(dt,real);requestAnimationFrame(loop);};
 addEventListener('resize',()=>L?.resize());
-createLook($('cv'),{onProgress:p=>$('pb').style.width=p*94+6+'%'}).then(l=>{L=l;menu();sel(who);$('load').classList.add('off');requestAnimationFrame(loop);window.READY=1;window.DBG={step,start,act,L,get G(){return G;},get mode(){return mode;}};}).catch(e=>{console.error(e);$('lerr').textContent='تعذّر تحميل اللعبة. حدّث الصفحة أو جرّب متصفحًا آخر.';});
+createLook($('cv'),{base:'look2/',onProgress:p=>$('pb').style.width=p*94+6+'%'}).then(l=>{L=l;menu();sel(who);$('load').classList.add('off');requestAnimationFrame(loop);window.READY=1;window.DBG={step,start,act,L,get G(){return G;},get mode(){return mode;}};}).catch(e=>{console.error(e);$('lerr').textContent='تعذّر تحميل اللعبة. حدّث الصفحة أو جرّب متصفحًا آخر.';});

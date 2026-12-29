@@ -68,7 +68,7 @@ export async function createLook(canvas,{onProgress=()=>{},quality='auto',base='
   const glowTex=cv(64,64,g=>{const a=g.createRadialGradient(32,32,0,32,32,32);a.addColorStop(0,'#ffffffcc');a.addColorStop(.35,'#ffffff44');a.addColorStop(1,'#ffffff00');g.fillStyle=a;g.fillRect(0,0,64,64);});
   const shaftTex=cv(64,128,g=>{const a=g.createLinearGradient(0,0,0,128);a.addColorStop(0,'rgba(255,226,180,.55)');a.addColorStop(1,'rgba(255,226,180,0)');g.fillStyle=a;g.fillRect(0,0,64,128);const b=g.createLinearGradient(0,0,64,0);b.addColorStop(0,'#000');b.addColorStop(.2,'#0000');b.addColorStop(.8,'#0000');b.addColorStop(1,'#000');g.globalCompositeOperation='destination-out';g.fillStyle=b;g.fillRect(0,0,64,128);});
   /* ---- تحميل ---- */
-  let done=0;const files=['corridor.js','props.js','woman.js','man.js','super.js'],step=async f=>{await script(base+f);onProgress(++done/(files.length+1));};
+  let done=0;const files=['corridor.js','props.js','woman.js','man.js'],step=async f=>{await script(base+f);onProgress(++done/(files.length+1));};
   try{const f=await new FontFace('NPAr',`url(${base}alexandria-ar.woff2)`,{weight:'700'}).load();document.fonts.add(f);}catch{}
   for(const f of files)await step(f);
   const N=window.NP,E={},kinds=Object.keys(N.env);
@@ -86,13 +86,15 @@ export async function createLook(canvas,{onProgress=()=>{},quality='auto',base='
   const end=new T.Mesh(new T.PlaneGeometry(9,5),new T.MeshBasicMaterial({color:HZ,fog:false,toneMapped:false}));end.position.y=1.7;S.add(end);
   /* انعكاس الممر على الشخصيات */
   place(0);{const cr=new T.WebGLCubeRenderTarget(256,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}),cc=new T.CubeCamera(.1,60,cr);cc.position.set(0,1.4,-3);noMirror.forEach(o=>o.visible=false);const b=new T.Mesh(new T.PlaneGeometry(8,60).rotateX(-PI/2),new T.MeshBasicMaterial({color:'#cfd0cc'}));b.position.z=-20;S.add(b);cc.update(R,S);S.remove(b);cubeU.value=cr.texture;noMirror.forEach(o=>o.visible=true);S.environment=new T.PMREMGenerator(R).fromCubemap(cr.texture).texture;S.environmentIntensity=.8;}
-  const ch={f:await Char.make(N.woman),m:await Char.make(N.man)},sup=await Char.make(N.super);for(const c of[ch.f,ch.m,sup]){S.add(c.root);c.root.visible=false;c.play('idle',{loop:true,fade:.01,t:Math.random()});}
-  delete N.woman;delete N.man;delete N.super;
-  /* كتاب ديسمبر في يد المشرفة */
+  const ch={f:await Char.make(N.woman),m:await Char.make(N.man)};let sup={root:new T.Group(),top:{name:'run',speed:1},has:()=>true,play(){},update(){}};for(const c of[ch.f,ch.m]){S.add(c.root);c.root.visible=false;c.play('idle',{loop:true,fade:.01,t:Math.random()});}
+  delete N.woman;delete N.man;
+  /* المشرفة وكتاب ديسمبر: تُحمّل بعد فتح اللعبة حتى لا تؤخر البداية */
+  const supReady=async()=>{await script(base+'super.js');const s=await Char.make(N.super);delete N.super;s.root.visible=false;s.play('idle',{loop:true,fade:.01});const old=sup;sup=s;
   {const img=await tex(N.book||await fetchBook(),true,true),paper=new T.MeshStandardMaterial({color:'#efe9dc',roughness:.9}),cover=new T.MeshPhysicalMaterial({map:img,roughness:.38,clearcoat:.4}),back=new T.MeshPhysicalMaterial({color:'#121214',roughness:.4,clearcoat:.4});
    const g=new T.Group(),w=.27,h=.37,d=.045,bx=(a,b,c,m)=>{const o=new T.Mesh(new T.BoxGeometry(a,b,c),m);o.castShadow=true;g.add(o);return o;};bx(w-.012,h-.014,d,paper);bx(w,h,.006,[back,back,back,back,cover,back]).position.z=d/2+.002;bx(w,h,.006,[back,back,back,back,back,cover]).position.z=-d/2-.002;bx(.008,h,d+.008,back).position.x=-w/2;
    g.position.set(-.0,-.0,.0);const i=N_sup('hand_r'),mid=N_sup('middle_01_r'),J=sup.d.J,v=new T.Vector3().fromArray(J[mid]).sub(new T.Vector3().fromArray(J[i]));sup.book=g;const c=sup.clips.run,q=new T.Quaternion();for(let b=i;b>=0;b=sup.d.par[b]){const o=((c.n>>1)*sup.n+b)*4;q.premultiply(new T.Quaternion(c.r[o]/32767,c.r[o+1]/32767,c.r[o+2]/32767,c.r[o+3]/32767));}
    const dir=v.clone().normalize(),nz=new T.Vector3(0,0,1).applyQuaternion(q.invert());nz.addScaledVector(dir,-nz.dot(dir)).normalize();g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3().crossVectors(dir,nz),dir,nz));g.position.copy(v).multiplyScalar(.95).addScaledVector(dir,.10);sup.bones[i].add(g);}
+   s.root.position.copy(old.root.position);S.add(s.root);if(act=='caught')s.play('tap',{fade:.2,t:Math.min(1,st/2.6)});};
   function N_sup(n){return sup.d.bones.indexOf(n);}
   async function fetchBook(){return base+'book.webp';}
   const bub=(()=>{const c=cv(1024,512,x=>{});const s=new T.Sprite(new T.SpriteMaterial({map:c,transparent:true,depthTest:false,toneMapped:false,fog:false}));s.scale.set(1.5,.75,1);s.center.set(.5,.12);s.renderOrder=9;s.visible=false;S.add(s);noMirror.push(s);
@@ -147,8 +149,9 @@ export async function createLook(canvas,{onProgress=()=>{},quality='auto',base='
     const L=m=='run'&&!(act=='stop'&&st>.3)&&act!='caught'&&act!='win';if(snap){cam.position.copy(cp);look.copy(ct);}else{const e=L?7:4.2;cam.position.x=damp(cam.position.x,cp.x,e,dt);cam.position.y=damp(cam.position.y,cp.y,e,dt);if(L){const g=clamp(cam.position.z-cp.z+(z-(frame.z??z)),-6,6);cam.position.z=cp.z+damp(g,0,5,dt);}else cam.position.z=damp(cam.position.z,cp.z,4.2,dt);look.x=damp(look.x,ct.x,e+1,dt);look.y=damp(look.y,ct.y,e+1,dt);look.z=L?ct.z+damp(look.z-ct.z+(z-(frame.z??z)),0,6,dt):damp(look.z,ct.z,5,dt);}
     frame.z=z;const wo=m=='station'?1:0;vo=snap?wo:damp(vo,wo,4,dt);const{w,h}=cam.userData;if(vo>.001){if(port)cam.setViewOffset(w,h,0,h*.30*vo,w,h);else cam.setViewOffset(w,h,w*.24*vo,0,w,h);}else if(cam.view)cam.clearViewOffset();
     snap=false;cam.lookAt(look);cam.updateMatrixWorld();if(!X.skip){mirror();R.render(S,cam);}tune(dt,m);}
-  const X={R,S,cam,ch,sup,mods,stations};
+  const X={R,S,cam,ch,get sup(){return sup},mods,stations};
   let n=0,acc=0;function tune(dt,m){if(m!='run'||quality!='auto')return;n++;acc+=dt;if(n<70)return;const f=acc/n;n=acc=0;if(f>.024){if(dpr>1.3){dpr=Math.max(1.25,dpr*.75);resize();}else if(reflOn.value)reflOn.value=0;else if(dpr>.8){dpr=.8;resize();}}}
   resize();onProgress(1);
-  return{frame,select,spawn,nextStation,reset,resize,LANE,get who(){return who},_:X};
+  const later=(async()=>{for(let i=0;i<3;i++)try{return await supReady();}catch(e){await new Promise(r=>setTimeout(r,2500));}})();
+  return{frame,select,spawn,nextStation,reset,resize,later,LANE,get who(){return who},_:X};
 }

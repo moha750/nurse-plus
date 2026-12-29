@@ -1,13 +1,16 @@
 import * as T from './three.js';
 export const buf=(s,A=Uint8Array)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new A(u.buffer);};
 export const tex=(src,srgb=true,flip=false)=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const t=new T.Texture(i);t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.flipY=flip;t.anisotropy=8;t.needsUpdate=true;ok(t);};i.onerror=no;i.src=src;});
+const unpl=(s,A,c=1)=>{const d=buf(s);if(A.BYTES_PER_ELEMENT==1){const n=d.length/c,r=new Uint8Array(d.length);for(let k=0;k<c;k++)for(let i=0,p=0;i<n;i++)r[i*c+k]=p=p+d[k*n+i]&255;return new A(r.buffer);}
+  const N=d.length/2,n=N/c,r=new Uint16Array(N);for(let k=0;k<c;k++)for(let i=0,p=0;i<n;i++){const z=d[k*n+i]|d[N+k*n+i]<<8;r[i*c+k]=p=p+(z&1?-(z+1>>1):z>>1)&65535;}return new A(r.buffer);};
+const undelta=(w,s)=>{const d=buf(s,Int8Array);if(!w.ord)return d;const o=buf(w.ord,Uint16Array),p=buf(w.pa,Int16Array),n=w.nv,r=new Int8Array(d.length);for(let k=0;k<w.K;k++)for(let c=0;c<3;c++){const a=(k*3+c)*n,b=k*3*n+c;for(let i=0;i<n;i++)r[b+o[i]*3]=d[a+i]+(p[i]>=0?r[b+p[i]*3]:0);}return r;};
 const q0=new T.Quaternion(),q1=new T.Quaternion(),q2=new T.Quaternion();
 /* شخصية: هيكل وحركات ولبس محسوب مسبقًا. الطبقات تُمزج فوق بعضها فلا توجد قفزة بين حركة وأخرى */
 export class Char{
   static async make(d,opt={}){const c=new Char();c.d=d;const n=d.bones.length,t=await Promise.all(d.t.map((x,i)=>tex(x,i==0||i==3)));
-    const g=new T.BufferGeometry(),v=buf(d.v,Uint16Array),N=v.length/3,P=new Float32Array(v.length),n8=buf(d.n,Int8Array),Nn=new Float32Array(v.length),cc=buf(d.c),C=new Uint8Array(v.length);
+    const g=new T.BufferGeometry(),v=unpl(d.v,Uint16Array,3),N=v.length/3,P=new Float32Array(v.length),n8=unpl(d.n,Int8Array,3),Nn=new Float32Array(v.length),cc=unpl(d.c,Uint8Array),C=new Uint8Array(v.length);
     for(let i=0;i<N;i++)for(let k=0;k<3;k++){P[i*3+k]=v[i*3+k]*d.sc[k]+d.mn[k];Nn[i*3+k]=n8[i*3+k]/127;C[i*3+k]=cc[i];}
-    const at=(k,a,s,m)=>g.setAttribute(k,new T.BufferAttribute(a,s,m));at('position',P,3);at('normal',Nn,3);at('uv',buf(d.u,Uint16Array),2,true);at('color',C,3,true);at('skinIndex',buf(d.j),4);at('skinWeight',buf(d.w),4,true);g.setIndex(new T.BufferAttribute(buf(d.f,Uint16Array),1));
+    const at=(k,a,s,m)=>g.setAttribute(k,new T.BufferAttribute(a,s,m));at('position',P,3);at('normal',Nn,3);at('uv',unpl(d.u,Uint16Array,2),2,true);at('color',C,3,true);at('skinIndex',unpl(d.j,Uint8Array,4),4);at('skinWeight',unpl(d.w,Uint8Array,4),4,true);g.setIndex(new T.BufferAttribute(unpl(d.f,Uint16Array,3),1));
     g.attributes.position.setUsage(T.DynamicDrawUsage);g.attributes.normal.setUsage(T.DynamicDrawUsage);
     const bones=d.bones.map((nm,i)=>{const b=new T.Bone();b.name=nm;return b;});d.par.forEach((p,i)=>{const J=d.J[i],o=p<0?[0,0,0]:d.J[p];bones[i].position.set(J[0]-o[0],J[1]-o[1],J[2]-o[2]);if(p>=0)bones[p].add(bones[i]);});
     const root=new T.Group(),inner=new T.Group();root.add(inner);inner.add(bones[0]);const inv=d.J.map(j=>new T.Matrix4().makeTranslation(-j[0],-j[1],-j[2])),sk=new T.Skeleton(bones,inv);
@@ -15,9 +18,9 @@ export class Char{
     const m=new T.SkinnedMesh(g,c.mat);m.bind(sk,new T.Matrix4());m.frustumCulled=false;m.castShadow=m.receiveShadow=true;inner.add(m);
     const eg=new T.BufferGeometry(),e=d.eye;eg.setAttribute('position',new T.BufferAttribute(buf(e.v,Float32Array),3));eg.setAttribute('normal',new T.BufferAttribute(buf(e.n,Float32Array),3));eg.setAttribute('uv',new T.BufferAttribute(buf(e.u,Float32Array),2));eg.setIndex(new T.BufferAttribute(buf(e.f,Uint16Array),1));eg.translate(-d.J[e.h][0],-d.J[e.h][1],-d.J[e.h][2]);
     const em=new T.Mesh(eg,new T.MeshPhysicalMaterial({map:t[3],roughness:.08,clearcoat:1,envMapIntensity:1.2}));bones[e.h].add(em);
-    const w=d.cloth;c.cl={K:w.K,nv:w.nv,b:buf(w.b,Int8Array),bn:buf(w.bn,Int8Array),sp:w.sp,sn:w.sn,co:buf(w.co,Float32Array),gi:buf(w.gi,Int16Array),inn:buf(w.inn),base:Float32Array.from(buf(w.base,Int8Array),x=>x/127),o:new Float32Array(w.nv*3),on:new Float32Array(w.nv*3),k:new Float32Array(w.K)};
+    const w=d.cloth;c.cl={K:w.K,nv:w.nv,b:undelta(w,w.b),bn:undelta(w,w.bn),sp:w.sp,sn:w.sn,co:buf(w.co,Float32Array),gi:unpl(w.gi,Int16Array),inn:unpl(w.inn,Uint8Array),base:Float32Array.from(buf(w.base,Int8Array),x=>x/127),o:new Float32Array(w.nv*3),on:new Float32Array(w.nv*3),k:new Float32Array(w.K)};
     c.P0=P.slice();c.list=[];for(let i=0;i<N;i++)if(c.cl.gi[i]>=0)c.list.push(i);c.list=Int32Array.from(c.list);
-    c.clips={};for(const k in d.clips){const q=d.clips[k];c.clips[k]={T:q.T,n:q.n,o:q.o,r:buf(q.r,Int16Array),p:buf(q.p,Float32Array)};}
+    c.clips={};for(const k in d.clips){const q=d.clips[k];c.clips[k]={T:q.T,n:q.n,o:q.o,r:unpl(q.r,Int16Array,d.bones.length*4),p:buf(q.p,Float32Array)};}
     c.g=g;c.bones=bones;c.root=root;c.inner=inner;c.mesh=m;c.L=[];c.n=n;c.Q=new Float32Array(n*4);c.pos=new Float32Array(3);c.dip=0;return c;}
   has(k){return !!this.clips[k];}
   /* u: مدى التقدّم من 0 إلى 1. الحركات الدائرية تستمر من نفسها */
