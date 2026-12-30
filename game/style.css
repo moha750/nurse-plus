@@ -100,3 +100,15 @@ button.chip{min-width:48px;justify-content:center;min-height:48px}
 @media(min-aspect-ratio:1/1) and (max-height:480px){.sheet .clock{padding:6px 16px 0}.sheet .clock b{font-size:26px}.sheet .foot{padding-block:5px 8px}.sheet .foot .go,.sheet .foot .verdict{min-height:42px}}
 @media(prefers-reduced-motion:reduce){.sheet,.pane,.page{transition:none}}
 @media(min-aspect-ratio:1/1) and (max-height:560px){.lenb{grid-column:1/-1}.lenb p{display:inline;margin-inline-start:8px}.page footer{grid-template-columns:1fr 1fr;align-items:center;padding-block:10px}#efoot .two .alt{font-size:14px;padding:0 6px}.hero{margin-top:10px;padding:14px 20px}}
+/* اللاعب: الدخول والسجل */
+.off0{display:none!important}.top{display:grid;justify-items:center;gap:4px;width:100%}.who{background:#1a0f2ed9;border-radius:99px;padding:0 20px;font-weight:700;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.low .alt{min-height:52px;background:#1a0f2e99}
+input{font:inherit;font-weight:700;font-size:18px;color:var(--ink);background:var(--card);border:2px solid #8b83a0;border-radius:16px;min-height:56px;padding:0 16px;width:100%;user-select:text;-webkit-user-select:text;touch-action:auto}
+input:focus{outline:3px solid var(--yel);outline-offset:2px;border-color:var(--ink)}input.en{font-family:Montserrat,sans-serif;letter-spacing:.06em;text-transform:uppercase}input::placeholder{color:#756d88;font-weight:500}
+.link{font-weight:600;text-decoration:underline;text-underline-offset:4px;width:100%}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tiles div{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:12px 6px;text-align:center}.tiles b{display:block;font:800 24px Montserrat,sans-serif}.tiles span{font-size:13px;color:var(--mute);line-height:1.35;display:block}
+.sub{font-size:13.5px;color:var(--mute)}.br+.sub{margin:-6px 0 12px}h2+.sub{margin:-6px 0 10px}
+.rec{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--rule)}.rec b{display:block;font-size:15px;line-height:1.35}.rec small{color:var(--mute);font-size:13px}.rec em{font:700 15px Montserrat,sans-serif;direction:ltr;white-space:nowrap}
+.ren{display:grid;grid-template-columns:1fr auto;gap:8px;margin:12px 0 6px}.ren .alt{width:auto}.ren input{font-size:16px;min-width:0}
+.hero h1{overflow-wrap:anywhere;line-height:1.25}
+.two2{grid-template-columns:1fr 1fr}.two2 .alt{grid-column:1/-1;width:100%}

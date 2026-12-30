@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>try{document.documentElement.className=JSON.parse(localStorage.getItem("npq-me")).token?"in":"out"}catch{document.documentElement.className="out"}</script>
 <title>NURSE+ | ممارسة الاختبار</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#141414">
@@ -40,6 +41,20 @@ li::before{content:"";position:absolute;inset-inline-start:0;top:.72em;width:8px
 .m .go{background:var(--bl);color:#fff}.g .go{background:var(--or);color:var(--ink)}
 .en{font-family:var(--en)}
 footer{margin-top:clamp(24px,4vh,40px);font-size:15px;color:rgba(255,255,255,.7);text-align:center}
+.in .gate,.out .grid,.out .hi{display:none!important}
+.hi{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;margin:0 0 20px;font-size:17px}.hi b{font-weight:700;overflow-wrap:anywhere}
+.lk{font:inherit;color:inherit;background:none;border:0;padding:0 2px;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:5px;cursor:pointer}
+.gate{background:var(--cream);color:var(--ink);border-radius:28px;padding:clamp(20px,3vw,32px);width:100%;max-width:460px;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#e7e6dc;border-radius:18px;padding:5px;margin-bottom:18px}
+.tabs button{font:inherit;font-weight:700;min-height:46px;border:0;border-radius:14px;background:none;color:var(--ink);cursor:pointer}.tabs button[aria-selected=true]{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.16)}
+.gate form{display:grid;gap:6px}.gate label{font-weight:700;font-size:16px;margin-top:8px}
+.gate input{font:inherit;font-weight:600;font-size:18px;width:100%;min-height:54px;padding:0 16px;border:2px solid #85826f;border-radius:16px;background:#fff;color:var(--ink)}
+.gate input.en{direction:ltr;text-align:left;font-family:var(--en)}.gate input::placeholder{color:#6f6d60;font-weight:400}
+.pw{position:relative}.pw input{padding-left:86px}.pw button{position:absolute;left:6px;top:5px;font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 12px;border:0;background:none;color:var(--bl);cursor:pointer}
+.gate :focus-visible,.lk:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.err{margin:6px 0 0;color:#a3180c;font-weight:700;font-size:16px}.err:empty{display:none}
+.gate .do{font:inherit;font-weight:700;font-size:19px;min-height:58px;border:0;border-radius:99px;background:var(--or);color:var(--ink);cursor:pointer;margin-top:14px}.gate .do:disabled{opacity:.6}
+.gate small a{color:var(--bl);font-weight:700}.gate small{font-size:14.5px;color:#55534a;line-height:1.7}.gate .lk{justify-content:center;font-size:16px}.no{display:none!important}
 @media(max-width:720px){.grid{grid-template-columns:1fr}h1{margin-top:28px}}
 @media(prefers-reduced-motion:reduce){.c{transition:none}}
 </style>
@@ -47,9 +62,22 @@ footer{margin-top:clamp(24px,4vh,40px);font-size:15px;color:rgba(255,255,255,.7)
 <body>
 <div class="w">
 <header><img src="img/logo-white.png" width="900" height="224" alt="NURSE+"></header>
-<h1>ممارسة الاختبار</h1>
-<p class="sub">اختر كيف تبغى تتدرّب اليوم.</p>
-<main class="grid">
+<h1 id="h">ممارسة الاختبار</h1>
+<p class="sub" id="sub">اختر كيف تبغى تتدرّب اليوم.</p>
+<div class="hi"><b id="who"></b><a class="lk no" id="adm" href="admin/">صفحة الحسابات</a><button class="lk" id="bye">خروج</button></div>
+<section class="gate">
+<div class="tabs" role="tablist"><button type="button" role="tab" id="tn">حساب جديد</button><button type="button" role="tab" id="to">عندي حساب</button></div>
+<form id="f">
+<label for="nm" id="lnm">اسمك</label><input id="nm" name="name" maxlength="30" autocomplete="given-name">
+<label for="ph" id="lph">رقم الجوال</label><input id="ph" name="username" class="en" type="tel" inputmode="tel" maxlength="24" autocomplete="username" placeholder="05xxxxxxxx">
+<label for="pw" id="lpw">كلمة المرور</label><div class="pw"><input id="pw" name="password" class="en" type="password" maxlength="60"><button type="button" id="eye" aria-pressed="false">إظهار</button></div>
+<p class="err" id="er" role="alert"></p>
+<button class="do" id="do"></button>
+<small id="nt"></small>
+<button type="button" class="lk" id="fg">نسيت كلمة المرور؟</button>
+</form>
+</section>
+<main class="grid" id="choose">
 <a class="c m" href="mock/">
 <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3.5h6v3H9z"/><path d="M8.5 12l2 2 4-4.5"/><path d="M8.5 17.5h7"/></svg></span>
 <span class="tag">Mock Exam</span>
@@ -77,5 +105,30 @@ footer{margin-top:clamp(24px,4vh,40px);font-size:15px;color:rgba(255,255,255,.7)
 </main>
 <footer>للمشتركين في بكج ديسمبر فقط</footer>
 </div>
+<script type="module">
+import * as Me from './account/player.js?v=5';
+const $=i=>document.getElementById(i),to={game:'game/',mock:'mock/'}[new URLSearchParams(location.search).get('next')];
+let kind='new',temp='';
+function gate(k,why){kind=k;document.documentElement.className='out';
+  $('h').textContent=k=='change'?'كلمة مرور جديدة':'سجّل دخولك';$('sub').textContent=k=='change'?'دخلت بكلمة مرور مؤقتة. اختر كلمة مرور تحفظها.':'مرة واحدة على هذا الجهاز، ثم تكمل من حيث وقفت.';
+  document.querySelector('.tabs').classList.toggle('no',k=='change');for(const[b,on]of[['tn',k=='new'],['to',k=='old']])$(b).setAttribute('aria-selected',on);
+  for(const i of['nm','lnm'])$(i).classList.toggle('no',k!='new');for(const i of['ph','lph'])$(i).classList.toggle('no',k=='change');$('fg').classList.toggle('no',k!='old');
+  $('pw').autocomplete=k=='old'?'current-password':'new-password';$('lpw').textContent=k=='old'?'كلمة المرور':k=='new'?'اختر كلمة مرور':'كلمة المرور الجديدة';
+  $('do').textContent=k=='new'?'أنشئ حسابي':k=='old'?'دخول':'احفظها';$('nt').textContent=k=='new'?'رقمك لحسابك فقط، وتراه إدارة نيرس بلس. لا تستخدم كلمة مرور بنكك أو بريدك.':'';$('er').textContent=Me.WHY[why]||'';}
+function home(){document.documentElement.className='in';$('h').textContent='ممارسة الاختبار';$('sub').textContent='اختر كيف تبغى تتدرّب اليوم.';$('who').textContent='أهلًا '+Me.me.name;$('adm').classList.toggle('no',!Me.me.admin);}
+function show(){if(!Me.me)gate('new');else if(Me.me.change)gate('change');else if(to)location.replace(to);else home();}
+$('tn').onclick=()=>gate('new');$('to').onclick=()=>gate('old');
+$('eye').onclick=()=>{const on=$('pw').type=='password';$('pw').type=on?'text':'password';$('eye').textContent=on?'إخفاء':'إظهار';$('eye').setAttribute('aria-pressed',on);};
+$('fg').onclick=()=>{$('nt').innerHTML='راسل نيرس بلس على <a href="https://wa.me/966594287965?text='+encodeURIComponent('نسيت كلمة مرور حسابي في لعبة واختبار نيرس بلس، وهذا رقمي المسجّل.')+'">واتساب</a> من رقمك المسجّل، ويرسلون لك كلمة مرور مؤقتة.';};
+$('f').onsubmit=async e=>{e.preventDefault();const b=$('do'),name=$('nm').value.trim(),ph=$('ph').value.trim(),pw=$('pw').value;if(b.disabled)return;
+  const bad=kind=='new'&&[...name].length<2?'bad_name':kind!='change'&&ph.length<7?'bad_phone':kind!='old'&&[...pw].length<6?'weak':!pw?'bad_password':'';if(bad)return void($('er').textContent=Me.WHY[bad]);
+  const was=b.textContent;b.disabled=true;b.textContent='لحظة…';$('er').textContent='';
+  const w=kind=='change'?await Me.password('',pw):await Me.enter(ph,pw,kind=='new'?name:null);b.disabled=false;b.textContent=was;
+  if(w){$('er').textContent=Me.WHY[w]||Me.WHY.offline;return;}$('pw').value='';show();};
+$('bye').onclick=async()=>{$('bye').disabled=true;if(await Me.leave())gate('old');else $('bye').textContent='آخر إجاباتك لم تُحفظ بعد. اتصل بالإنترنت ثم حاول.';$('bye').disabled=false;};
+Me.on(()=>gate('old','bad_session'),()=>{if(document.documentElement.className=='in')show();});
+show();if(Me.me)Me.refresh();
+addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+</script>
 </body>
 </html>
