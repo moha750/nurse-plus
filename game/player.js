@@ -37,8 +37,9 @@ export async function refresh(){
 }
 /** دخول باسم جديد، أو برمز. يعيد null عند النجاح، أو سبب الرفض */
 export async function join(name,code){
+  const kept=me&&!me.code?out:[]; // لعب بلا اتصال قبل أن يُعطى رمزًا: يُضاف إلى الرمز ولا يضيع
   if(code){let r;try{r=await rpc('np_load',{p_code:code});if(!r.error&&!r.name){if(!name)return'need_name';const j=await rpc('np_join',{p_name:name,p_code:code});if(j.error)return j.error;r=await rpc('np_load',{p_code:code});}}catch{return'offline';}
-    if(r.error)return r.error;me={...blank(r.name),...r};out=[];adopt();save();later(0);return null;}
+    if(r.error)return r.error;me={...blank(r.name),...r};out=kept;adopt();save();refresh();return null;}
   let r;try{r=await rpc('np_join',{p_name:name});}catch{r={};}
   if(r.error)return r.error;me=blank(name);me.code=r.code||null;out=[];adopt();save();later(me.code?0:wait);return null;
 }
