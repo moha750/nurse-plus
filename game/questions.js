@@ -19,3 +19,5 @@ export async function draw(s,n,seen=[]){
   const all=(await Promise.all(chs.map(load))).flat().filter(x=>s.ids?s.ids.includes(x.id):has(s,x.id));
   return mix(all).sort((a,b)=>old.has(a.id)-old.has(b.id)).slice(0,n);
 }
+/** الأسئلة بأرقامها وبترتيبها، لإكمال جولة محفوظة */
+export async function exact(ids){const all=new Map((await Promise.all([...new Set(ids.map(i=>+i.split('.')[0]))].map(load))).flat().map(x=>[x.id,x]));return ids.map(i=>all.get(i)).filter(Boolean);}
