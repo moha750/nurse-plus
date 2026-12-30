@@ -2,10 +2,11 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <title>سيب نيرس بلس</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>try{if(!JSON.parse(localStorage.getItem("npq-me")).token)throw 0}catch{location.replace("../?next=game")}</script>
 <meta name="robots" content="noindex,nofollow,noarchive">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&family=Montserrat:wght@500;600;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head><body>
 <canvas id="cv" aria-label="لعبة الركض في ممر المستشفى"></canvas><div id="hurt"></div>
 
@@ -24,10 +25,6 @@
 <section class="page off" id="pick"><header><button class="icon" id="pback" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 id="ptitle">ماذا تراجع اليوم؟</h1></header><div class="body" id="plist"></div>
 <footer><div class="lenb"><b id="lenq"></b><p id="lenh"></p></div><div class="seg" id="len" role="radiogroup" aria-labelledby="lenq"></div><button class="go" id="run">انطلق</button></footer></section>
 
-<section class="page off" id="join"><form class="body" id="jform" autocomplete="off"><img src="logo.webp" alt="Nurse Plus"><h1 id="jtitle"></h1><p id="jsub"></p>
-<label id="jnl" for="jname">اسمك</label><input id="jname" maxlength="30" autocomplete="given-name" enterkeyhint="go"><label id="jcl" for="jcode">رمزك</label><input id="jcode" class="en" maxlength="16" placeholder="NP-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="go">
-<p id="jerr" role="alert"></p><button class="go" id="jgo"></button><button type="button" class="link" id="jalt"></button></form></section>
-
 <section class="page off" id="me"><header><button class="icon" id="mback" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>سجلي</h1></header><div class="body" id="mbody"></div></section>
 
 <section class="page off" id="end"><div class="body" id="ebody"></div><footer id="efoot"></footer></section>
@@ -35,5 +32,5 @@
 <section class="pane off" id="paused"><div class="card"><h2>توقفنا قليلًا</h2><button class="go" id="resume">أكمل المناوبة</button><button class="alt" id="mute" aria-pressed="false">كتم الصوت</button><button class="alt" id="keep">احفظ وأكمل لاحقًا</button><button class="alt" id="quit">أنهِ المناوبة واعرض نتيجتي</button></div></section>
 <div id="zoom" class="off" role="dialog" aria-label="صورة السؤال"><img alt=""></div>
 <section class="pane" id="load"><img src="logo.webp" alt="Nurse Plus"><div class="track"><i id="pb"></i></div><p id="lerr" role="alert"></p></section>
-<script type="module" src="game.js?v=4"></script>
+<script type="module" src="game.js?v=5"></script>
 </body></html>

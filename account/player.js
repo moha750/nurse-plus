@@ -1,9 +1,9 @@
-// اللاعب: اسمه ورمزه وسجله. يُحفظ على الجهاز فورًا ثم يُرسل إلى قاعدة البيانات، فلا يتوقف اللعب إذا انقطع الاتصال.
-import {DB_URL,DB_KEY} from './config.js';
+// حساب اللاعب: جلسته واسمه وسجله، للصفحة الرئيسية واللعبة والاختبار. يُحفظ على الجهاز فورًا ثم يُرسل إلى قاعدة البيانات، فلا يتوقف اللعب إذا انقطع الاتصال.
+import {DB_URL,DB_KEY} from './config.js?v=5';
 const KEY='npq-',get=(k,d)=>{try{return JSON.parse(localStorage.getItem(KEY+k))??d;}catch{return d;}},put=(k,v)=>{try{v==null?localStorage.removeItem(KEY+k):localStorage.setItem(KEY+k,JSON.stringify(v));}catch{}};
 export let me=get('me',null);
 let out=get('out',[]),busy=null,timer=0,wait=4000,rev=0,onLost=()=>{},onFresh=()=>{};
-const blank=name=>({code:null,name,q:{},open:null,played:0,wins:0,days:[],recent:[]});
+const blank=a=>({token:a.token,name:a.name,phone:a.phone,admin:!!a.admin,change:!!a.change,q:{},open:null,played:0,wins:0,days:[],recent:[]});
 const save=()=>{put('me',me);put('out',out.length?out:null);};
 const today=(d=new Date())=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh'}).format(d);
 
@@ -20,31 +20,35 @@ const note=(id,ok)=>{const v=me.q[id]||(me.q[id]=[0,0,0]);v[0]++;v[1]+=ok;v[2]=+
 const push=e=>{out.push({...e,at:new Date().toISOString()});rev++;};
 const later=ms=>{clearTimeout(timer);timer=setTimeout(flush,ms);};
 
+/* انتهت الجلسة (تغيّرت كلمة المرور مثلًا): نحتفظ بما لم يُرسل حتى يدخل صاحب الرقم نفسه */
+function lost(){if(out.length)put('kept',{phone:me.phone,out});me=null;out=[];rev++;save();onLost();}
+
 /** يرسل ما لم يُرسل بعد. يعيد true إذا لم يبق شيء */
 export function flush(){return busy??=(async()=>{
   try{
     if(!me)return false;
-    if(!me.code){const who=me,r=await rpc('np_join',{p_name:me.name});if(me!==who)return false;if(r.error){if(r.error=='need_code'||r.error=='bad_name')onLost(r.error);else later(60000);return false;}me.code=r.code;save();onFresh();}
-    while(out.length){const who=me,part=out.slice(0,500),r=await rpc('np_sync',{p_code:me.code,p_events:part});if(me!==who)return false;
-      if(r.error=='bad_code'){onLost('bad_code');return false;}out=out.slice(part.length);save();}
+    while(out.length){const who=me,part=out.slice(0,500),r=await rpc('np_sync',{p_token:me.token,p_events:part});if(me!==who)return false;
+      if(r.error=='bad_session'){lost();return false;}out=out.slice(part.length);save();}
     wait=4000;return true;
   }catch{later(wait);wait=Math.min(wait*2,120000);return false;}finally{busy=null;}
 })();}
 /** يجلب السجل من قاعدة البيانات: قد يكون اللاعب أكمل من جهاز آخر */
 export async function refresh(){
   if(!me||!await flush())return false;const v=rev,who=me;
-  try{const r=await rpc('np_load',{p_code:me.code});if(me!==who||v!=rev)return false;if(r.error){onLost(r.error);return false;}me={...blank(me.name),...r,name:r.name||me.name};save();onFresh();return true;}catch{return false;}
+  try{const r=await rpc('np_load',{p_token:me.token});if(me!==who||v!=rev)return false;if(r.error){lost();return false;}me={...blank(me),...r,token:me.token};save();onFresh();return true;}catch{return false;}
 }
-/** دخول باسم جديد، أو برمز. يعيد null عند النجاح، أو سبب الرفض */
-export async function join(name,code){
-  const kept=me&&!me.code?out:[]; // لعب بلا اتصال قبل أن يُعطى رمزًا: يُضاف إلى الرمز ولا يضيع
-  if(code){let r;try{r=await rpc('np_load',{p_code:code});if(!r.error&&!r.name){if(!name)return'need_name';const j=await rpc('np_join',{p_name:name,p_code:code});if(j.error)return j.error;r=await rpc('np_load',{p_code:code});}}catch{return'offline';}
-    if(r.error)return r.error;me={...blank(r.name),...r};out=kept;adopt();save();refresh();return null;}
-  let r;try{r=await rpc('np_join',{p_name:name});}catch{r={};}
-  if(r.error)return r.error;me=blank(name);me.code=r.code||null;out=[];adopt();save();later(me.code?0:wait);return null;
+/** دخول أو حساب جديد. يعيد null عند النجاح، أو سبب الرفض */
+export async function enter(phone,password,name){
+  let r;try{r=name==null?await rpc('np_login',{p_phone:phone,p_password:password}):await rpc('np_signup',{p_phone:phone,p_name:name,p_password:password});}catch{return'offline';}
+  if(r.error)return r.error;const k=get('kept',null);me=blank(r);out=[];if(k){if(k.phone==me.phone)out=k.out;put('kept',null);}adopt();save();await refresh();return null;
 }
-export async function rename(name){let r;try{r=await rpc('np_rename',{p_code:me.code,p_name:name});}catch{return'offline';}if(r.error)return r.error;me.name=r.name;save();return null;}
-export async function leave(force){if(!force&&!await flush())return false;me=null;out=[];rev++;save();return true;}
+export async function password(old,next){let r;try{r=await rpc('np_password',{p_token:me.token,p_old:old,p_new:next});}catch{return'offline';}if(r.error=='bad_session')lost();if(r.error)return r.error;me.change=false;save();return null;}
+export async function rename(name){let r;try{r=await rpc('np_rename',{p_token:me.token,p_name:name});}catch{return'offline';}if(r.error)return r.error;me.name=r.name;save();return null;}
+export async function leave(){if(!await flush())return false;const t=me.token;me=null;out=[];rev++;save();try{await rpc('np_logout',{p_token:t});}catch{}return true;}
+export const accounts=()=>rpc('np_admin',{p_token:me.token}),reissue=phone=>rpc('np_admin_reset',{p_token:me.token,p_phone:phone});
+/** 9665xxxxxxxx كما يكتبه صاحبه */
+export const local=p=>/^9665\d{8}$/.test(p||'')?'0'+p.slice(3):'+'+p;
+export const WHY={bad_phone:'اكتب رقم جوال صحيحًا، مثل 05xxxxxxxx.',bad_name:'اكتب اسمًا من حرفين إلى 30 حرفًا.',weak:'كلمة المرور 6 أحرف أو أرقام على الأقل.',taken:'هذا الرقم له حساب، وكلمة المرور لا تطابقه. ادخل من «عندي حساب».',no_account:'لا يوجد حساب بهذا الرقم. سجّل من «حساب جديد».',bad_password:'كلمة المرور غير صحيحة.',slow:'محاولات كثيرة. انتظر ربع ساعة ثم حاول.',busy:'التسجيل مزدحم الآن. حاول بعد دقائق.',offline:'لا يوجد اتصال الآن. حاول مرة أخرى بعد قليل.',bad_session:'انتهت جلستك. ادخل مرة أخرى.'};
 export const on=(lost,fresh)=>{onLost=lost;onFresh=fresh;};
 addEventListener('online',()=>flush());document.addEventListener('visibilitychange',()=>{if(document.hidden&&out.length)flush();});
 
@@ -64,7 +68,6 @@ export const seen=()=>Object.keys(me?.q||{});
 export const wrong=()=>seen().filter(i=>!me.q[i][2]);
 export const open=()=>me?.open&&me.open.log.length<me.open.ids.length&&me.open.hp>0?me.open:null;
 export const unsent=()=>out.length;
-export const pretty=c=>c?`NP-${c.slice(2,6)}-${c.slice(6)}`:'';
 /** أيام متتالية تنتهي اليوم أو أمس */
 export function streak(){const D=new Set(me.days),day=864e5;let t=Date.now(),n=0;if(!D.has(today(new Date(t))))t-=day;while(D.has(today(new Date(t)))){n++;t-=day;}return n;}
 /** [أسئلة مرّت، محاولات، صحيحة] لفصل أو موضوع أو للكل */
