@@ -1,27 +1,100 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>حسابات نيرس بلس</title><meta name="robots" content="noindex"><link rel="icon" href="data:,">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إدارة نيرس بلس</title><meta name="robots" content="noindex"><link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Montserrat:wght@600;700;800&display=swap">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#F7F7F0;color:#141414;font:400 16px/1.7 Cairo,system-ui,sans-serif}.w{max-width:760px;margin:auto;padding:20px 18px 48px}a{color:#2D5FA8}h1{font-size:28px;font-weight:900;margin:14px 0 6px}h2{font-size:20px;margin:30px 0 6px}p{margin:0 0 12px}
-.t{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.t div{background:#fff;border:1px solid #e2e0d4;border-radius:18px;padding:14px 8px;text-align:center}.t b{display:block;font:800 30px/1.3 Montserrat,sans-serif}.t span{font-size:14px;color:#55534a}
-form{display:flex;gap:8px;flex-wrap:wrap}input{font:600 17px Montserrat,Cairo,sans-serif;min-height:52px;padding:0 14px;border:2px solid #85826f;border-radius:14px;background:#fff;color:inherit;flex:1 1 200px;min-width:0}button{font:700 16px Cairo,sans-serif;min-height:52px;padding:0 20px;border:0;border-radius:14px;background:#E8925A;color:#141414;cursor:pointer}button:disabled{opacity:.6}:focus-visible{outline:3px solid #2D5FA8;outline-offset:2px}
-#r{font-weight:600;margin-top:10px}#r:empty{display:none}#r code{font:800 22px Montserrat,monospace;user-select:all;background:#fff;border-radius:8px;padding:2px 10px;direction:ltr;display:inline-block}
-.x{overflow-x:auto;background:#fff;border:1px solid #e2e0d4;border-radius:18px;margin-top:12px}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:right;padding:10px 14px;border-bottom:1px solid #eceade;white-space:nowrap}td:first-child{white-space:normal;min-width:110px}th{font-weight:700;color:#55534a}.n{font-family:Montserrat,sans-serif;font-weight:600}tr:last-child td{border:0}
-</style></head><body><div class="w"><a href="../">رجوع</a><h1>حسابات نيرس بلس</h1><p id="s" role="status">لحظة…</p><div id="b" hidden>
+:root{--g:#D9772F;--m:#2D5FA8;--k:#4A4940;--mut:#55534a;--ln:#e2e0d4;--tr:#efede2}
+*{box-sizing:border-box}body{margin:0;background:#F7F7F0;color:#141414;font:400 16px/1.7 Cairo,system-ui,sans-serif}.w{max-width:860px;margin:auto;padding:20px 16px 56px}a{color:#2D5FA8}
+h1{font-size:28px;font-weight:900;margin:10px 0 6px}h2{font-size:21px;font-weight:900;margin:0 0 2px}h3{font-size:16px;font-weight:700;margin:22px 0 8px}p{margin:0 0 12px}.s{color:var(--mut);font-size:14.5px;line-height:1.6;margin:0 0 14px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:99px;background:#fff;border:1px solid var(--ln);text-decoration:none;color:inherit;font-weight:700;font-size:15px}
+section{background:#fff;border:1px solid var(--ln);border-radius:22px;padding:18px 16px;margin-top:16px;scroll-margin-top:12px}@media(min-width:700px){section{padding:24px}}
+.t{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 10px}.t div{background:#fff;border:1px solid var(--ln);border-radius:18px;padding:14px 6px;text-align:center}.t b{display:block;font:800 30px/1.3 Montserrat,sans-serif}.t span{font-size:14px;color:var(--mut)}
+.n{font-family:Montserrat,Cairo,sans-serif;font-weight:700;direction:ltr;unicode-bidi:isolate}
+i.d{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:7px}.dg{background:var(--g)}.dm{background:var(--m)}.dk{background:var(--k)}
+.lg{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14.5px;margin:0 0 10px}
+/* أشرطة أفقية */
+.b{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;width:100%;font:inherit;color:inherit;text-align:start;background:none;border:0;border-radius:12px;padding:7px 6px;align-items:center}button.b{cursor:pointer;min-height:48px}button.b:hover,.b.hv:hover{background:#f7f6ee}.b .l{overflow-wrap:anywhere;line-height:1.45}.b .v{font-size:15px}
+.tr{grid-column:1/-1;height:12px;background:var(--tr);border-radius:0 0 0 0;overflow:hidden}.tr u{display:block;height:100%;border-radius:4px 0 0 4px;min-width:0}.two .tr{grid-column:auto}.two{grid-column:1/-1;display:grid;gap:2px}.two div{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:14.5px}.two .v{text-align:end}
+/* المقارنة */
+.cmp{width:100%;border-collapse:collapse}.cmp th,.cmp td{padding:10px 4px;border-bottom:1px solid #eceade;text-align:center;font-weight:400}.cmp th:first-child,.cmp td:first-child{text-align:right;color:var(--mut)}.cmp thead th{font-weight:700;color:#141414;font-size:15px}.cmp td .n{font-size:19px}.cmp tr:last-child td{border:0}
+/* أعمدة النشاط */
+.ch{position:relative;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));height:150px;border-bottom:1px solid #cbc8b8;margin-inline-start:26px;direction:ltr}.ch>div{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100%;outline-offset:-2px}.ch>div:hover,.ch>div:focus{background:#f3f1e6}.ch u{width:min(40%,14px);border-radius:4px 4px 0 0}.gl{font-style:normal;position:absolute;left:0;right:0;border-top:1px solid #eceade;pointer-events:none}.gl span{position:absolute;left:-26px;top:-.8em;width:20px;text-align:right;font:600 12px Montserrat,sans-serif;color:var(--mut)}
+.xx{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));margin-inline-start:26px;direction:ltr;font:600 12px/1.9 Montserrat,sans-serif;color:var(--mut);text-align:center}#tip{min-height:26px;font-size:15px;margin:8px 0 0}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}.seg button{font:700 15px Cairo,sans-serif;min-height:44px;padding:0 14px;border-radius:99px;border:1px solid #c9c6b6;background:#fff;color:inherit;cursor:pointer}.seg button[aria-pressed=true]{background:#141414;border-color:#141414;color:#fff}
+details{border-top:1px solid #eceade;padding:10px 2px}details:first-child{border:0}summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start}summary::-webkit-details-marker{display:none}.pc{font-size:18px;min-width:52px}.en{direction:ltr;text-align:left;font-family:Montserrat,sans-serif;font-size:15px;line-height:1.55}summary small{grid-column:2;color:var(--mut);font-size:14px}.an{margin:10px 0 4px;background:#eef5ee;border-radius:12px;padding:10px 12px}
+form{display:flex;gap:8px;flex-wrap:wrap}input{font:600 17px Montserrat,Cairo,sans-serif;min-height:52px;padding:0 14px;border:2px solid #85826f;border-radius:14px;background:#fff;color:inherit;flex:1 1 200px;min-width:0}.do{font:700 16px Cairo,sans-serif;min-height:52px;padding:0 20px;border:0;border-radius:14px;background:#E8925A;color:#141414;cursor:pointer}.do:disabled{opacity:.6}:focus-visible{outline:3px solid #2D5FA8;outline-offset:2px}
+#r{font-weight:600;margin-top:10px}#r:empty{display:none}#r code{font:800 22px Montserrat,monospace;user-select:all;background:#F7F7F0;border-radius:8px;padding:2px 10px;direction:ltr;display:inline-block}
+.p{border-top:1px solid #eceade;padding:12px 2px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px}.p b{overflow-wrap:anywhere}.p small{color:var(--mut);font-size:14px;grid-column:1/-1}.p .x{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0 18px;font-size:15px}.e{color:var(--mut);padding:8px 0}
+</style></head><body><div class="w"><a href="../">رجوع للرئيسية</a><h1>إدارة نيرس بلس</h1><p id="s" role="status">لحظة…</p><div id="b" hidden>
+<nav><a href="#who">من لعب ومن اختبر</a><a href="#bad">أين تكثر الأخطاء</a><a href="#pw">كلمة مؤقتة</a><a href="#all">المسجّلون</a></nav>
 <div class="t"><div><b id="n"></b><span>كل الحسابات</span></div><div><b id="k"></b><span>جديدة آخر 7 أيام</span></div><div><b id="a"></b><span>دخلت آخر 7 أيام</span></div></div>
-<p>قارن «كل الحسابات» بعدد من اشترى الكتيب في سلة. إذا زادت الحسابات كثيرًا، فالرابط ينتشر بين غير المشترين.</p>
-<h2>نسي أحدهم كلمة المرور؟</h2><p>تأكد أنه راسلك من رقمه المسجّل، ثم أصدر له كلمة مرور مؤقتة وأرسلها له. سيُطلب منه تغييرها عند الدخول.</p>
-<form id="f"><input id="p" type="tel" inputmode="tel" maxlength="24" placeholder="رقم جواله" aria-label="رقم جواله"><button>أصدر كلمة مؤقتة</button></form><p id="r" role="status"></p>
-<h2>المسجّلون</h2><input id="q" type="search" placeholder="ابحث بالاسم أو الرقم" aria-label="ابحث بالاسم أو الرقم" style="width:100%">
-<div class="x"><table><thead><tr><th>الاسم</th><th>الجوال</th><th>سجّل</th><th>آخر دخول</th><th>أسئلة اللعبة</th></tr></thead><tbody id="l"></tbody></table></div></div></div>
+<p class="s">قارن «كل الحسابات» بعدد من اشترى الكتيب في سلة. إذا زادت الحسابات كثيرًا، فالرابط ينتشر بين غير المشترين.</p>
+
+<section id="who"><h2>من لعب ومن اختبر</h2><p class="s">«اختبر» تعني أنه أكمل الاختبار التجريبي. اضغط أي سطر لترى أسماءهم.</p><div id="grp"></div>
+<h3>اللعبة مقابل الاختبار</h3><table class="cmp"><thead><tr><th></th><th><i class="d dg"></i>اللعبة</th><th><i class="d dm"></i>الاختبار</th></tr></thead><tbody id="cmp"></tbody></table><p class="s" id="say" style="margin:14px 0 0"></p>
+<h3>النشاط في آخر 14 يومًا</h3><div class="lg"><span><i class="d dg"></i>أشخاص لعبوا</span><span><i class="d dm"></i>أشخاص أكملوا الاختبار</span></div><div class="ch" id="ch"></div><div class="xx" id="xx" aria-hidden="true"></div><p id="tip" role="status"></p></section>
+
+<section id="bad"><h2>أين تكثر الأخطاء</h2><p class="s">النسبة هي الإجابات الخاطئة من كل الإجابات. السؤال المتروك فارغًا في الاختبار لا يُحسب هنا.</p>
+<h3>حسب الفصل</h3><div class="lg"><span><i class="d dg"></i>اللعبة</span><span><i class="d dm"></i>الاختبار</span></div><div id="chap"></div>
+<h3>أصعب المواضيع</h3><div class="seg" id="src"><button type="button" data-v="all">الكل</button><button type="button" data-v="game">اللعبة</button><button type="button" data-v="mock">الاختبار</button></div><div id="top"></div><h3>أكثر الأسئلة خطأً</h3><p class="s">اضغط السؤال لترى إجابته الصحيحة وصفحته في الكتاب.</p><div id="qs"></div></section>
+
+<section id="pw"><h2>نسي أحدهم كلمة المرور؟</h2><p>تأكد أنه راسلك من رقمه المسجّل، ثم أصدر له كلمة مرور مؤقتة وأرسلها له. عند دخوله بها يُطلب منه فورًا أن يختار كلمة جديدة.</p>
+<form id="f"><input id="p" type="tel" inputmode="tel" maxlength="24" placeholder="رقم جواله" aria-label="رقم جواله"><button class="do">أصدر كلمة مؤقتة</button></form><p id="r" role="status"></p></section>
+
+<section id="all"><h2>المسجّلون</h2><div class="seg" id="flt" style="margin-top:12px"></div><input id="q" type="search" placeholder="ابحث بالاسم أو الرقم" aria-label="ابحث بالاسم أو الرقم" style="width:100%"><p class="s" id="cnt" style="margin:10px 0 4px"></p><div id="l"></div><button type="button" class="do" id="more" style="width:100%;margin-top:12px" hidden>أظهر المزيد</button></section>
+</div></div>
 <script type="module">
-import * as Me from '../account/player.js?v=5';
-const $=i=>document.getElementById(i),day=new Intl.DateTimeFormat('ar-u-nu-latn',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Riyadh'}),td=(x,c)=>{const e=document.createElement('td');if(c){e.className='n';e.dir='ltr';}e.textContent=x;return e;};let D;
-function list(){const q=$('q').value.trim().toLowerCase(),d=q.replace(/\D/g,'').replace(/^0/,'');$('l').replaceChildren(...D.list.filter(x=>!q||x.name.toLowerCase().includes(q)||d&&x.phone.includes(d)).slice(0,300).map(x=>{const r=document.createElement('tr');r.append(td(x.name),td(Me.local(x.phone),1),td(day.format(new Date(x.created_at))),td(day.format(new Date(x.last_seen))),td(x.seen,1));return r;}));}
+import * as Me from '../account/player.js?v=6';
+import {CHAPTERS} from '../game/catalog.js?v=5';
+const $=i=>document.getElementById(i),day=new Intl.DateTimeFormat('ar-u-nu-latn',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Riyadh'}),dm=new Intl.DateTimeFormat('ar-u-nu-latn',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+const el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...k);return e;},num=x=>el('span','n',typeof x=='number'?x.toLocaleString('en'):x),pct=(a,b)=>b?Math.round(a/b*100):null,P=v=>num(v==null?'–':v+'%');
+const bar=(v,c)=>{const u=document.createElement('u');u.className=c;u.style.width=v+'%';return el('div','tr',u);};
+/* عدد ومعه اسمه بصيغته العربية الصحيحة */
+const cnt=(n,one,two,few,many)=>n==1?one:n==2?two:n.toLocaleString('en')+' '+(n%100>=3&&n%100<=10?few:many),people=n=>cnt(n,'شخص واحد','شخصان','أشخاص','شخصًا'),times=n=>cnt(n,'إجابة واحدة','إجابتان','إجابات','إجابة');
+const GR=[['all','الكل',()=>true],['both','لعب واختبر',x=>x.seen>0&&x.mocks>0],['game','لعب فقط',x=>x.seen>0&&!x.mocks],['mock','اختبر فقط',x=>!x.seen&&x.mocks>0],['none','لم يلعب ولم يكمل الاختبار',x=>!x.seen&&!x.mocks]];
+const MIN={all:10,game:10,mock:5},PASS=62.5;let D,fl='all',src='all',max=30;
+
+function list(){const q=$('q').value.trim().toLowerCase(),d=q.replace(/\D/g,'').replace(/^0/,''),ok=GR.find(g=>g[0]==fl)[2],r=D.list.filter(x=>ok(x)&&(!q||x.name.toLowerCase().includes(q)||d&&x.phone.includes(d)));
+  $('flt').replaceChildren(...GR.map(([k,n,f])=>{const b=el('button','',n+' ',num(D.list.filter(f).length));b.type='button';b.setAttribute('aria-pressed',k==fl);b.onclick=()=>{fl=k;max=30;list();};return b;}));
+  $('cnt').textContent=r.length?'':'لا يوجد أحد هنا.';$('more').hidden=r.length<=max;
+  $('l').replaceChildren(...r.slice(0,max).map(x=>el('div','p',el('b','',x.name),num(Me.local(x.phone)),
+    el('div','x',el('span','',el('i','d dg'),...(x.seen?[cnt(x.seen,'سؤال واحد','سؤالان','أسئلة','سؤالًا')+'، صحيحها ',P(pct(x.good,x.tries))]:['لم يلعب'])),
+      el('span','',el('i','d dm'),...(x.mocks?['آخر درجة ',P(x.last),...(x.mocks>1?['، '+cnt(x.mocks,'','محاولتان','محاولات','محاولة')]:[])]:[x.started?'بدأ الاختبار ولم يكمله':'لم يختبر']))),
+    el('small','','سجّل '+day.format(new Date(x.created_at))+'، آخر دخول '+day.format(new Date(x.last_seen))))));}
+
+function who(){const L=D.list,N=L.length;
+  $('grp').replaceChildren(...GR.slice(1).map(([k,n,f])=>{const c=L.filter(f).length,b=el('button','b',el('span','l',n),el('span','v',num(c)),bar(pct(c,N)||0,'dk'));b.type='button';b.onclick=()=>{fl=k;max=30;$('q').value='';list();$('all').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});};return b;}));
+  const g=L.filter(x=>x.seen>0),m=L.filter(x=>x.mocks>0),sum=(a,k)=>a.reduce((s,x)=>s+x[k],0),avg=a=>a.length?Math.round(sum(a,'last')/a.length):null,pass=m.filter(x=>x.last>=PASS).length;
+  const row=(t,a,b)=>el('tr','',el('td','',t),el('td','',a),el('td','',b));
+  $('cmp').replaceChildren(row('الأشخاص',num(g.length),num(m.length)),row('جولات أو اختبارات مكتملة',num(sum(g,'rounds')),num(sum(m,'mocks'))),row('متوسط الإجابات الصحيحة',P(pct(sum(g,'good'),sum(g,'tries'))),P(avg(m))),row('فوز أو نجاح',P(pct(sum(g,'wins'),sum(g,'rounds'))),P(pct(pass,m.length))));
+  const I=t=>'\u2066'+t+'\u2069',A=m.filter(x=>x.seen>0),B=m.filter(x=>!x.seen);
+  $('say').textContent='في الاختبار تُحسب آخر محاولة لكل شخص، والنجاح من '+I('62.5%')+'.'+(A.length&&B.length?` متوسط درجة الاختبار ${I(avg(A)+'%')} لمن لعب أيضًا (${people(A.length)})، و${I(avg(B)+'%')} لمن لم يلعب (${people(B.length)}).`+(Math.min(A.length,B.length)<10?' العدد ما زال قليلًا للحكم.':''):'');}
+
+function days(){const M=Math.max(1,...D.days.map(d=>Math.max(d[1],d[2]))),step=[1,2,5,10,20,50,100,200,500,1000,2000].find(s=>M/s<=4)||5000,top=Math.ceil(M/step)*step;
+  const say=d=>{$('tip').replaceChildren(dm.format(new Date(d[0]))+': ',el('i','d dg'),'لعب ',num(d[1]),'، ',el('i','d dm'),'اختبر ',num(d[2]));};
+  $('ch').replaceChildren(...Array.from({length:top/step},(_,i)=>{const g=el('em','gl',el('span','',String((i+1)*step)));g.style.bottom=(i+1)*step/top*100+'%';return g;}));
+  D.days.forEach(d=>{const c=el('div','');c.tabIndex=0;c.setAttribute('role','img');c.setAttribute('aria-label',`${dm.format(new Date(d[0]))}: لعب ${d[1]}، اختبر ${d[2]}`);[['dg',d[1]],['dm',d[2]]].forEach(([k,v])=>{const u=document.createElement('u');u.className=k;u.style.height=v/top*100+'%';c.append(u);});c.onmouseenter=c.onfocus=c.onclick=()=>say(d);$('ch').append(c);});
+  $('xx').replaceChildren(...D.days.map((d,i)=>el('span','',(13-i)%2?'':String(+d[0].slice(8)))));say(D.days.at(-1));}
+
+/* إجابات وأخطاء مجموعة أسئلة من مصدر */
+const take=(v,s)=>s=='game'?[v[0],v[1]]:s=='mock'?[v[2],v[3]]:[v[0]+v[2],v[1]+v[3]];
+const add=(ids,s)=>ids.reduce((t,v)=>{const x=take(v,s);return[t[0]+x[0],t[1]+x[1]];},[0,0]);
+function chapters(){const Q=Object.entries(D.q);
+  $('chap').replaceChildren(...CHAPTERS.map(c=>{const v=Q.filter(([k])=>k.split('.')[0]==c.id).map(x=>x[1]),r=[['game','dg'],['mock','dm']].map(([s,k])=>{const[a,w]=add(v,s),p=pct(w,a),d=el('div','',bar(p||0,k),el('span','v',P(p)));d.title=times(a);return d;});return el('div','b',el('span','l',c.ar),el('span',''),el('div','two',...r));}));}
+const book={},load1=c=>book[c]??=fetch(`../game/data/ch${c}.json`).then(r=>r.json()).then(a=>Object.fromEntries(a.map(x=>[x.id,x])));
+async function worst(){const s=src,cls={all:'dk',game:'dg',mock:'dm'}[s],Q=Object.entries(D.q);[...$('src').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==s));
+  const T=CHAPTERS.flatMap(c=>c.topics.map(([id,name,len,from])=>{const v=Q.filter(([k])=>{const[a,b]=k.split('.').map(Number);return a==c.id&&b>=from&&b<from+len;}).map(x=>x[1]),[a,w]=add(v,s);return{name,ar:c.ar,a,w};})).filter(t=>t.a>=MIN[s]&&t.w).sort((x,y)=>y.w/y.a-x.w/x.a||y.a-x.a).slice(0,8);
+  const none=()=>el('p','e','لا توجد إجابات كافية بعد.');
+  $('top').replaceChildren(...T.length?T.map(t=>{const l=el('span','l',el('span','en',t.name));l.append(el('br'),el('small','s',t.ar+'، '+times(t.a)));return el('div','b',l,el('span','v',P(pct(t.w,t.a))),bar(pct(t.w,t.a),cls));}):[none()]);
+  const W=Q.map(([k,v])=>[k,...take(v,s)]).filter(x=>x[1]>=5&&x[2]).sort((x,y)=>y[2]/y[1]-x[2]/x[1]||y[2]-x[2]).slice(0,10);
+  if(!W.length)return $('qs').replaceChildren(none());
+  let B;try{B=Object.assign({},...await Promise.all([...new Set(W.map(x=>x[0].split('.')[0]))].map(load1)));}catch{return $('qs').replaceChildren(el('p','e',Me.WHY.offline));}if(s!=src)return;
+  $('qs').replaceChildren(...W.map(([k,a,w])=>{const x=B[k],c=[].concat(x.k).map(i=>x.o[i]).join(' · ');return el('details','',el('summary','',el('span','pc n',pct(w,a)+'%'),el('span','en',x.q),el('small','',`أخطأ فيه ${w.toLocaleString('en')} من ${times(a)}`)),el('div','an',el('div','en',c),el('small','','صفحة '+x.p+' في الكتاب')));}));}
+
 async function load(){if(!Me.me)return location.replace('../');try{D=await Me.accounts();}catch{$('s').textContent=Me.WHY.offline;return;}
   if(D.error=='bad_session')return location.replace('../');if(D.error){$('s').textContent='هذه الصفحة لإدارة نيرس بلس فقط.';return;}
-  $('s').textContent='';$('b').hidden=false;for(const[i,k]of[['n','total'],['k','week'],['a','active']])$(i).textContent=D[k].toLocaleString('en');list();}
-$('q').oninput=list;$('f').onsubmit=async e=>{e.preventDefault();const b=$('f').lastElementChild,R=$('r');b.disabled=true;R.textContent='لحظة…';let x;try{x=await Me.reissue($('p').value);}catch{x={error:'offline'};}b.disabled=false;
+  $('s').textContent='';$('b').hidden=false;for(const[i,k]of[['n','total'],['k','week'],['a','active']])$(i).textContent=D[k].toLocaleString('en');who();days();chapters();worst();list();}
+$('src').onclick=e=>{const v=e.target.dataset.v;if(v){src=v;worst();}};
+$('more').onclick=()=>{max+=100;list();};$('q').oninput=()=>{max=30;list();};$('f').onsubmit=async e=>{e.preventDefault();const b=$('f').lastElementChild,R=$('r');b.disabled=true;R.textContent='لحظة…';let x;try{x=await Me.reissue($('p').value);}catch{x={error:'offline'};}b.disabled=false;
   if(x.error){R.textContent=x.error=='no_account'?'لا يوجد حساب بهذا الرقم.':x.error=='is_admin'?'هذا حساب إدارة، ولا تُغيَّر كلمته من هنا.':Me.WHY[x.error]||Me.WHY.offline;return;}
   const c=document.createElement('code');c.textContent=x.password;R.replaceChildren('كلمة المرور المؤقتة لحساب '+x.name+': ',c);};
 load();

@@ -2,7 +2,7 @@ import {createLook} from './look2/look.js';
 import * as T from './look2/three.js';
 import {CHAPTERS} from './catalog.js';
 import {draw,exact,available,answered,DEMO} from './questions.js?v=5';
-import * as Me from '../account/player.js?v=5';
+import * as Me from '../account/player.js?v=6';
 const $=i=>document.getElementById(i),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),damp=(a,b,k,dt)=>b+(a-b)*Math.exp(-k*dt);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
 const LANE=1.95,PASS=62.5,TIME=30,JUMP=.684,SLIDE=.78,SLOW=3,GAP=110; // SLOW: سرعة الركض أثناء السؤال (متر في الثانية)

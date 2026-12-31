@@ -57,12 +57,25 @@ create table public.answers (
   foreign key (player_id, round_id) references public.rounds on delete cascade
 );
 
+create table public.mocks (                -- محاولات الاختبار التجريبي. كل سؤال فيه له رقمه نفسه في اللعبة والكتاب
+  player_id uuid not null references public.players on delete cascade,
+  id uuid not null,
+  started_at timestamptz not null default now(),
+  ended_at timestamptz,                    -- فارغ: بدأ ولم يكمل
+  total smallint not null default 0 check (total between 0 and 500),
+  good text[] not null default '{}',       -- أجاب عنها صحيحة
+  bad text[] not null default '{}',        -- أخطأ فيها. وما تركه فارغًا ليس في أي منهما
+  primary key (player_id, id),
+  check (cardinality(good) + cardinality(bad) <= total)
+);
+
 alter table public.sessions enable row level security;
 alter table public.misses enable row level security;
 alter table public.players enable row level security;
 alter table public.rounds enable row level security;
 alter table public.answers enable row level security;
-revoke all on public.sessions, public.misses, public.players, public.rounds, public.answers from anon, authenticated;
+alter table public.mocks enable row level security;
+revoke all on public.sessions, public.misses, public.players, public.rounds, public.answers, public.mocks from anon, authenticated;
 
 create schema if not exists np;
 revoke all on schema np from public, anon, authenticated;
@@ -212,6 +225,15 @@ begin
   for e in select * from jsonb_array_elements(p_events) loop
     begin
       t := least(coalesce((e->>'at')::timestamptz, now()), now());
+      if e->>'t' in ('mock', 'mockend') then
+        insert into public.mocks (player_id, id, started_at) values (p.id, (e->>'r')::uuid, t) on conflict do nothing;
+        if e->>'t' = 'mockend' and not exists (select 1 from jsonb_array_elements_text((e->'good') || (e->'bad')) q where q !~ '^[1-6]\.[0-9]{1,3}$') then
+          update public.mocks set ended_at = greatest(t, started_at), total = (e->>'total')::smallint,
+            good = array(select distinct jsonb_array_elements_text(e->'good')), bad = array(select distinct jsonb_array_elements_text(e->'bad'))
+          where player_id = p.id and id = (e->>'r')::uuid and ended_at is null;
+        end if;
+        k := k + 1; continue;
+      end if;
       if e->>'t' = 'round' then
         if exists (select 1 from public.rounds where player_id = p.id and id = (e->>'r')::uuid) then continue; end if;
         if jsonb_array_length(e->'ids') not between 1 and 2000 or length((e->'scope')::text) > 20000 then continue; end if;
@@ -255,9 +277,31 @@ begin
     'total', (select count(*) from public.players),
     'week', (select count(*) from public.players where created_at > now() - interval '7 days'),
     'active', (select count(*) from public.players where last_seen > now() - interval '7 days'),
+    -- لكل شخص: أسئلة اللعبة ومحاولاته فيها، واختباراته المكتملة ونتيجة آخرها
     'list', (select coalesce(jsonb_agg(to_jsonb(t) order by t.created_at desc), '[]') from (
-      select x.name, x.phone, x.created_at, x.last_seen, (select count(distinct qid) from public.answers a where a.player_id = x.id) seen
-      from public.players x order by x.created_at desc limit 5000) t));
+      select x.name, x.phone, x.created_at, x.last_seen, coalesce(a.seen, 0) seen, coalesce(a.tries, 0) tries, coalesce(a.good, 0) good,
+        coalesce(r.rounds, 0) rounds, coalesce(r.wins, 0) wins, coalesce(m.mocks, 0) mocks, coalesce(m.started, 0) started, m.last
+      from public.players x
+      left join (select player_id, count(distinct qid) seen, count(*) tries, count(*) filter (where ok) good from public.answers group by 1) a on a.player_id = x.id
+      left join (select player_id, count(*) rounds, count(*) filter (where status = 'win') wins from public.rounds where status in ('win','caught','quit') group by 1) r on r.player_id = x.id
+      left join (select player_id, count(ended_at) mocks, count(*) started,
+          (array_agg(round(100.0 * cardinality(good) / nullif(total, 0), 1) order by ended_at desc) filter (where ended_at is not null))[1] "last"
+        from public.mocks group by 1) m on m.player_id = x.id
+      order by x.created_at desc limit 5000) t),
+    -- لكل سؤال: [إجابات اللعبة، خطؤها، إجابات الاختبار، خطؤها]
+    'q', (select coalesce(jsonb_object_agg(qid, jsonb_build_array(gt, gw, mt, mw)), '{}') from (
+      select qid, sum(gt) gt, sum(gw) gw, sum(mt) mt, sum(mw) mw from (
+        select qid, count(*) gt, count(*) filter (where not ok) gw, 0 mt, 0 mw from public.answers group by qid
+        union all select g, 0, 0, count(*), 0 from public.mocks, unnest(good) g group by g
+        union all select b, 0, 0, count(*), count(*) from public.mocks, unnest(bad) b group by b) u group by qid) t),
+    -- آخر 14 يومًا بتوقيت الرياض: كم شخصًا لعب، وكم شخصًا أكمل اختبارًا
+    'days', (select jsonb_agg(jsonb_build_array(z.d::date, coalesce(g.n, 0), coalesce(m.n, 0)) order by z.d)
+      from generate_series((now() at time zone 'Asia/Riyadh')::date - 13, (now() at time zone 'Asia/Riyadh')::date, interval '1 day') z(d)
+      left join (select (a.at at time zone 'Asia/Riyadh')::date d, count(distinct a.player_id) n from public.answers a
+          join public.rounds r on r.player_id = a.player_id and r.id = a.round_id
+          where a.at > now() - interval '15 days' and r.status <> 'import' group by 1) g on g.d = z.d::date
+      left join (select (ended_at at time zone 'Asia/Riyadh')::date d, count(distinct player_id) n from public.mocks
+          where ended_at > now() - interval '15 days' group by 1) m on m.d = z.d::date));
 end $$;
 
 -- كلمة مرور مؤقتة لمن نسي كلمته، وتُخرجه من كل أجهزته
