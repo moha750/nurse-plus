@@ -55,6 +55,7 @@ footer{margin-top:clamp(24px,4vh,40px);font-size:15px;color:rgba(255,255,255,.7)
 .gate :focus-visible,.lk:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .err{margin:6px 0 0;color:#a3180c;font-weight:700;font-size:16px}.err:empty{display:none}
 .gate .do{font:inherit;font-weight:700;font-size:19px;min-height:58px;border:0;border-radius:99px;background:var(--or);color:var(--ink);cursor:pointer;margin-top:14px}.gate .do:disabled{opacity:.6}
+#ban{display:grid;gap:14px}#ban p{margin:0}#br{background:#fbe9e6;border-radius:16px;padding:12px 16px}#br span{display:block;font-size:15px;color:#7a1c12}#br b{font-size:18px;overflow-wrap:anywhere}#ban a.do{display:flex;align-items:center;justify-content:center;text-decoration:none;margin:0}
 .gate small a{color:var(--bl);font-weight:700}.gate small{font-size:14.5px;color:#55534a;line-height:1.7}.gate .lk{justify-content:center;font-size:16px}.no{display:none!important}
 @media(max-width:720px){.grid{grid-template-columns:1fr}h1{margin-top:28px}}
 #intro{position:fixed;inset:0;z-index:99;background:#F6F6EE;display:grid;place-items:center;transition:opacity .45s ease;cursor:pointer}
@@ -76,7 +77,8 @@ v.onended=v.onerror=el.onclick=hide;setTimeout(hide,6000);p=v.play();if(p&&p.cat
 <h1 id="h">ممارسة الاختبار</h1>
 <p class="sub" id="sub">اختر كيف تبغى تتدرّب اليوم.</p>
 <div class="hi"><b id="who"></b><button class="lk" id="bye">خروج</button></div>
-<section class="gate">
+<section class="gate" id="ban" aria-labelledby="h"><p id="bt">أوقفت إدارة نيرس بلس حسابك، فلا يفتح اللعبة ولا الاختبار. سجلك محفوظ، ويعود كما كان إذا رُفع الحظر.</p><div id="br"><span>سبب الحظر</span><b id="bw"></b></div><a class="do" id="ba">راسل نيرس بلس على واتساب</a><button type="button" class="lk" id="bo">سجّل الدخول من جديد</button></section>
+<section class="gate" id="join">
 <div class="tabs" role="tablist"><button type="button" role="tab" id="tn">حساب جديد</button><button type="button" role="tab" id="to">عندي حساب</button></div>
 <form id="f">
 <label for="nm" id="lnm">اسمك</label><input id="nm" name="name" maxlength="30" autocomplete="given-name">
@@ -124,27 +126,30 @@ v.onended=v.onerror=el.onclick=hide;setTimeout(hide,6000);p=v.play();if(p&&p.cat
 <footer>للمشتركين في بكج ديسمبر فقط</footer>
 </div>
 <script type="module">
-import * as Me from './account/player.js?v=6';
+import * as Me from './account/player.js?v=7';
 const $=i=>document.getElementById(i),to={game:'game/',mock:'mock/'}[new URLSearchParams(location.search).get('next')];
 let kind='new',temp='';
-function gate(k,why){kind=k;document.documentElement.className='out';
+const WA='https://wa.me/966594287965?text=';
+function ban(b){document.documentElement.className='out';$('join').classList.add('no');$('ban').classList.remove('no');$('h').textContent='الحساب محظور';$('sub').textContent='';$('br').classList.toggle('no',!b.reason);$('bw').textContent=b.reason;
+  $('ba').href=WA+encodeURIComponent('حسابي في لعبة واختبار نيرس بلس محظور، وهذا رقمي المسجّل.'+(b.reason?' السبب المكتوب: '+b.reason:''));}
+function gate(k,why){kind=k;document.documentElement.className='out';$('ban').classList.add('no');$('join').classList.remove('no');
   $('h').textContent=k=='change'?'كلمة مرور جديدة':'سجّل دخولك';$('sub').textContent=k=='change'?'دخلت بكلمة مرور مؤقتة. اختر كلمة مرور تحفظها.':'مرة واحدة على هذا الجهاز، ثم تكمل من حيث وقفت.';
   document.querySelector('.tabs').classList.toggle('no',k=='change');for(const[b,on]of[['tn',k=='new'],['to',k=='old']])$(b).setAttribute('aria-selected',on);
   for(const i of['nm','lnm'])$(i).classList.toggle('no',k!='new');for(const i of['ph','lph'])$(i).classList.toggle('no',k=='change');$('fg').classList.toggle('no',k!='old');
   $('pw').autocomplete=k=='old'?'current-password':'new-password';$('lpw').textContent=k=='old'?'كلمة المرور':k=='new'?'اختر كلمة مرور':'كلمة المرور الجديدة';
   $('do').textContent=k=='new'?'أنشئ حسابي':k=='old'?'دخول':'احفظها';$('nt').textContent=k=='new'?'رقمك لحسابك فقط، وتراه إدارة نيرس بلس. لا تستخدم كلمة مرور بنكك أو بريدك.':'';$('er').textContent=Me.WHY[why]||'';}
 function home(){document.documentElement.className='in';$('h').textContent='ممارسة الاختبار';$('sub').textContent='اختر كيف تبغى تتدرّب اليوم.';$('who').textContent='أهلًا '+Me.me.name;$('adm').classList.toggle('no',!Me.me.admin);}
-function show(){if(!Me.me)gate('new');else if(Me.me.change)gate('change');else if(to)location.replace(to);else home();}
-$('tn').onclick=()=>gate('new');$('to').onclick=()=>gate('old');
+function show(){if(!Me.me)Me.banned()?ban(Me.banned()):gate('new');else if(Me.me.change)gate('change');else if(to)location.replace(to);else home();}
+$('tn').onclick=()=>gate('new');$('to').onclick=$('bo').onclick=()=>gate('old');
 $('eye').onclick=()=>{const on=$('pw').type=='password';$('pw').type=on?'text':'password';$('eye').textContent=on?'إخفاء':'إظهار';$('eye').setAttribute('aria-pressed',on);};
-$('fg').onclick=()=>{$('nt').innerHTML='راسل نيرس بلس على <a href="https://wa.me/966594287965?text='+encodeURIComponent('نسيت كلمة مرور حسابي في لعبة واختبار نيرس بلس، وهذا رقمي المسجّل.')+'">واتساب</a> من رقمك المسجّل، ويرسلون لك كلمة مرور مؤقتة.';};
+$('fg').onclick=()=>{$('nt').innerHTML='راسل نيرس بلس على <a href="'+WA+encodeURIComponent('نسيت كلمة مرور حسابي في لعبة واختبار نيرس بلس، وهذا رقمي المسجّل.')+'">واتساب</a> من رقمك المسجّل، ويرسلون لك كلمة مرور مؤقتة.';};
 $('f').onsubmit=async e=>{e.preventDefault();const b=$('do'),name=$('nm').value.trim(),ph=$('ph').value.trim(),pw=$('pw').value;if(b.disabled)return;
   const bad=kind=='new'&&[...name].length<2?'bad_name':kind!='change'&&ph.length<7?'bad_phone':kind!='old'&&[...pw].length<6?'weak':!pw?'bad_password':'';if(bad)return void($('er').textContent=Me.WHY[bad]);
   const was=b.textContent;b.disabled=true;b.textContent='لحظة…';$('er').textContent='';
   const w=kind=='change'?await Me.password('',pw):await Me.enter(ph,pw,kind=='new'?name:null);b.disabled=false;b.textContent=was;
-  if(w){$('er').textContent=Me.WHY[w]||Me.WHY.offline;return;}$('pw').value='';show();};
+  if(w=='banned')return ban(Me.banned());if(w){$('er').textContent=Me.WHY[w]||Me.WHY.offline;return;}$('pw').value='';show();};
 $('bye').onclick=async()=>{$('bye').disabled=true;if(await Me.leave())gate('old');else $('bye').textContent='آخر إجاباتك لم تُحفظ بعد. اتصل بالإنترنت ثم حاول.';$('bye').disabled=false;};
-Me.on(()=>gate('old','bad_session'),()=>{if(document.documentElement.className=='in')show();});
+Me.on(()=>Me.banned()?ban(Me.banned()):gate('old','bad_session'),()=>{if(document.documentElement.className=='in')show();});
 show();if(Me.me)Me.refresh();
 addEventListener('pageshow',e=>{if(e.persisted){try{sessionStorage.setItem('npq-back',1)}catch{}location.reload();}});
 </script>

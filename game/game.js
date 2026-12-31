@@ -2,7 +2,7 @@ import {createLook} from './look2/look.js';
 import * as T from './look2/three.js';
 import {CHAPTERS} from './catalog.js';
 import {draw,exact,available,answered,DEMO} from './questions.js?v=5';
-import * as Me from '../account/player.js?v=6';
+import * as Me from '../account/player.js?v=7';
 const $=i=>document.getElementById(i),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),damp=(a,b,k,dt)=>b+(a-b)*Math.exp(-k*dt);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
 const LANE=1.95,PASS=62.5,TIME=30,JUMP=.684,SLIDE=.78,SLOW=3,GAP=110; // SLOW: سرعة الركض أثناء السؤال (متر في الثانية)
@@ -66,7 +66,7 @@ function mePage(top){
   const out=el('button','link','خروج من هذا الجهاز');out.onclick=async()=>{out.disabled=true;if(await Me.leave())return location.replace('../');out.disabled=false;out.textContent='آخر إجاباتك لم تُحفظ بعد. اتصل بالإنترنت ثم حاول.';};
   B.append(f,m,g,m2,out);if(top)B.scrollTop=0;
 }
-Me.on(()=>{if(mode!='run'&&mode!='ask')gate_();},()=>{if(mode=='menu')greet();else if(mode=='me'&&document.activeElement?.tagName!='INPUT')mePage();});
+Me.on(gate_,()=>{if(mode=='menu')greet();else if(mode=='me'&&document.activeElement?.tagName!='INPUT')mePage();});
 
 /* ---------- المناوبة ---------- */
 const hearts=n=>n>20?5:n>10?4:3;
