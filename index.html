@@ -56,10 +56,20 @@ footer{margin-top:clamp(24px,4vh,40px);font-size:15px;color:rgba(255,255,255,.7)
 .gate .do{font:inherit;font-weight:700;font-size:19px;min-height:58px;border:0;border-radius:99px;background:var(--or);color:var(--ink);cursor:pointer;margin-top:14px}.gate .do:disabled{opacity:.6}
 .gate small a{color:var(--bl);font-weight:700}.gate small{font-size:14.5px;color:#55534a;line-height:1.7}.gate .lk{justify-content:center;font-size:16px}.no{display:none!important}
 @media(max-width:720px){.grid{grid-template-columns:1fr}h1{margin-top:28px}}
-@media(prefers-reduced-motion:reduce){.c{transition:none}}
+#intro{position:fixed;inset:0;z-index:99;background:#F6F6EE;display:grid;place-items:center;transition:opacity .45s ease;cursor:pointer}
+#intro.off{opacity:0;pointer-events:none}
+#intro video{width:min(86vmin,520px);height:auto;display:block}
+#intro button{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));inset-inline-end:14px;font:inherit;font-size:16px;font-weight:700;color:#5d5b50;background:none;border:0;min-height:48px;padding:0 14px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.c{transition:none}#intro{display:none}}
 </style>
 </head>
 <body>
+<div id="intro"><video src="img/intro.mp4" width="1080" height="1080" autoplay muted playsinline preload="auto"></video><button type="button">تخطَّ</button></div>
+<script>(function(){var el=document.getElementById('intro'),v=el.firstChild,p;function hide(){el.classList.add('off');setTimeout(function(){el.remove()},500)}
+// يظهر عند فتح الرابط من الـQR، لا عند الرجوع من اللعبة أو الاختبار
+var n=(performance.getEntriesByType('navigation')[0]||{}).type,back=0;try{back=sessionStorage.getItem('npq-back');sessionStorage.removeItem('npq-back')}catch(e){}
+if(back||n=='back_forward'||/[?&]next=/.test(location.search)||document.referrer.indexOf(new URL('.',location).href)==0)return el.remove();
+v.onended=v.onerror=el.onclick=hide;setTimeout(hide,6000);p=v.play();if(p&&p.catch)p.catch(hide)})()</script>
 <div class="w">
 <header><img src="img/logo-white.png" width="900" height="224" alt="NURSE+"></header>
 <h1 id="h">ممارسة الاختبار</h1>
@@ -128,7 +138,7 @@ $('f').onsubmit=async e=>{e.preventDefault();const b=$('do'),name=$('nm').value.
 $('bye').onclick=async()=>{$('bye').disabled=true;if(await Me.leave())gate('old');else $('bye').textContent='آخر إجاباتك لم تُحفظ بعد. اتصل بالإنترنت ثم حاول.';$('bye').disabled=false;};
 Me.on(()=>gate('old','bad_session'),()=>{if(document.documentElement.className=='in')show();});
 show();if(Me.me)Me.refresh();
-addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+addEventListener('pageshow',e=>{if(e.persisted){try{sessionStorage.setItem('npq-back',1)}catch{}location.reload();}});
 </script>
 </body>
 </html>
