@@ -28,6 +28,7 @@ h1{font-size:clamp(32px,5.4vw,58px);font-weight:900;line-height:1.25;margin:clam
 @media(hover:hover){.c:hover{transform:translateY(-4px);box-shadow:0 26px 54px rgba(0,0,0,.36)}}
 .c:focus-visible{outline:3px solid var(--or);outline-offset:4px}
 .ic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;margin-bottom:18px}
+.c.a{grid-column:1/-1}.a .ic,.a .go{background:#2F6F69;color:#fff}.a p{margin-bottom:22px}@media(min-width:721px){.c.a{flex-direction:row;align-items:center;gap:26px}.a .ic{margin:0;flex:none}.a .tx{flex:1}.a p{margin:0}.a .go{margin:0;padding:0 40px}}
 .m .ic{background:var(--bl)}.g .ic{background:var(--or)}
 .ic svg{width:34px;height:34px}
 .tag{font-family:var(--en);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#6b6b6b}
@@ -74,7 +75,7 @@ v.onended=v.onerror=el.onclick=hide;setTimeout(hide,6000);p=v.play();if(p&&p.cat
 <header><img src="img/logo-white.png" width="900" height="224" alt="NURSE+"></header>
 <h1 id="h">ممارسة الاختبار</h1>
 <p class="sub" id="sub">اختر كيف تبغى تتدرّب اليوم.</p>
-<div class="hi"><b id="who"></b><a class="lk no" id="adm" href="admin/">صفحة الحسابات</a><button class="lk" id="bye">خروج</button></div>
+<div class="hi"><b id="who"></b><button class="lk" id="bye">خروج</button></div>
 <section class="gate">
 <div class="tabs" role="tablist"><button type="button" role="tab" id="tn">حساب جديد</button><button type="button" role="tab" id="to">عندي حساب</button></div>
 <form id="f">
@@ -88,6 +89,13 @@ v.onended=v.onerror=el.onclick=hide;setTimeout(hide,6000);p=v.play();if(p&&p.cat
 </form>
 </section>
 <main class="grid" id="choose">
+<a class="c a no" id="adm" href="admin/">
+<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><rect x="4.5" y="12" width="4" height="6"/><rect x="10.5" y="4" width="4" height="14"/><rect x="16.5" y="8.5" width="4" height="9.5"/></svg></span>
+<span class="tx"><span class="tag">Admin</span>
+<h2>إدارة نيرس بلس</h2>
+<p>من سجّل ومن لعب ومن اختبر، وأين تكثر أخطاؤهم، وكلمات المرور المؤقتة.</p></span>
+<span class="go">افتح الإدارة</span>
+</a>
 <a class="c m" href="mock/">
 <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3.5h6v3H9z"/><path d="M8.5 12l2 2 4-4.5"/><path d="M8.5 17.5h7"/></svg></span>
 <span class="tag">Mock Exam</span>
@@ -116,7 +124,7 @@ v.onended=v.onerror=el.onclick=hide;setTimeout(hide,6000);p=v.play();if(p&&p.cat
 <footer>للمشتركين في بكج ديسمبر فقط</footer>
 </div>
 <script type="module">
-import * as Me from './account/player.js?v=5';
+import * as Me from './account/player.js?v=6';
 const $=i=>document.getElementById(i),to={game:'game/',mock:'mock/'}[new URLSearchParams(location.search).get('next')];
 let kind='new',temp='';
 function gate(k,why){kind=k;document.documentElement.className='out';

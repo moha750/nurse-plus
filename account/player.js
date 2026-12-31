@@ -17,7 +17,7 @@ async function rpc(fn,body){
 function adopt(){const seen=get('seen',[]),bad=new Set(get('wrong',[])),ids=[...new Set([...seen,...bad])].filter(i=>/^[1-6]\.\d{1,3}$/.test(i)).slice(0,2000);put('seen',null);put('wrong',null);if(!ids.length)return;
   const r=crypto.randomUUID();push({t:'round',r,scope:{},ids,max:3});ids.forEach((id,n)=>{const ok=!bad.has(id);note(id,ok);push({t:'answer',r,n,a:[],ok,hp:3,coins:0});});push({t:'end',r,how:'import',hp:3,coins:0});}
 const note=(id,ok)=>{const v=me.q[id]||(me.q[id]=[0,0,0]);v[0]++;v[1]+=ok;v[2]=+ok;};
-const push=e=>{out.push({...e,at:new Date().toISOString()});rev++;};
+const push=e=>{out.push({at:new Date().toISOString(),...e});rev++;};
 const later=ms=>{clearTimeout(timer);timer=setTimeout(flush,ms);};
 
 /* انتهت الجلسة (تغيّرت كلمة المرور مثلًا): نحتفظ بما لم يُرسل حتى يدخل صاحب الرقم نفسه */
@@ -62,6 +62,10 @@ export function answered(g){const n=g.log.length-1,x=g.log[n];note(x.q.id,x.ok);
 export function ended(g,how){if(g.closed)return;g.closed=true;if(me.open?.id==g.id)me.open=null;me.played++;me.wins+=how=='win';
   me.recent.unshift({scope:g.scope.ids?{ids:1}:g.scope,total:g.qs.length,status:how,at:new Date().toISOString(),done:g.log.length,good:g.log.filter(x=>x.ok).length});me.recent.length=Math.min(10,me.recent.length);
   push({t:'end',how,...hop(g)});save();later(0);}
+
+/* الاختبار التجريبي: بدايته ونتيجته. good وbad أرقام أسئلة الكتاب */
+export function mockBegan(id){if(!me)return false;push({t:'mock',r:id});save();later(300);return true;}
+export function mockEnded(id,total,good,bad,at){if(!me)return false;push({t:'mockend',r:id,total,good,bad,at:new Date(at).toISOString()});save();later(0);return true;}
 
 /* ---------- القراءة ---------- */
 export const seen=()=>Object.keys(me?.q||{});

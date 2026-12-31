@@ -213,7 +213,7 @@ function startPart(p) {
   show('exam'); render(); startTimer(); window.scrollTo(0, 0);
 }
 function begin(resume) {
-  if (!resume) { st = fresh(); startPart(0); return; }
+  if (!resume) { st = fresh(); st.id = crypto.randomUUID(); startPart(0); np.then(m => m && m.mockBegan(st.id)); return; }
   if (st.phase === 'break') { show('brk'); startTimer(); } else { show('exam'); render(); startTimer(); }
   window.scrollTo(0, 0);
 }
@@ -228,9 +228,17 @@ function ask() {
   $('dlgT').textContent = (n ? n + ' unanswered in this part. ' : 'All questions in this part answered. ') + (fl ? fl + ' flagged. ' : '') + (st.part < NP - 1 ? 'You cannot come back to this part.' : '');
   $('dlg').classList.add('show'); $('dYes').focus();
 }
+// يحفظ النتيجة في حساب الشخص مرة واحدة، ولا يؤثر على الاختبار إذا انقطع الاتصال
+const np = import('../account/player.js?v=6').catch(() => null);
+function report(s) {
+  if (s.sent) return;
+  if (!s.at) { s.id = s.id || crypto.randomUUID(); s.at = Math.min(Date.now(), s.end || Date.now()); save(); }
+  const g = [], b = []; Q.forEach((q, i) => { if (s.a[i] >= 0) (s.a[i] === q.k ? g : b).push(q.ref); });
+  np.then(m => { if (m && m.mockEnded(s.id, Q.length, g, b, s.at) && st === s) { s.sent = true; save(); } });
+}
 function finish() {
   clearInterval(tick); $('dlg').classList.remove('show');
-  st.done = true; st.phase = 'done'; save();
+  st.done = true; st.phase = 'done'; save(); report(st);
   const ok = Q.map((q, i) => st.a[i] === q.k), n = ok.filter(Boolean).length, pr = n / Q.length * 100, p = Math.round(pr * 10) / 10, pass = pr >= PASS;
   $('ring').style.setProperty('--p', p + '%'); $('pct').textContent = p + '%';
   $('pf').textContent = pass ? 'PASS ✓ · ناجح' : 'NOT YET · ما وصلت لدرجة النجاح'; $('pf').style.background = pass ? '#15803D' : '#B91C1C';
