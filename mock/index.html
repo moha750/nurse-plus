@@ -229,7 +229,9 @@ function ask() {
   $('dlg').classList.add('show'); $('dYes').focus();
 }
 // يحفظ النتيجة في حساب الشخص مرة واحدة، ولا يؤثر على الاختبار إذا انقطع الاتصال
-const np = import('../account/player.js?v=6').catch(() => null);
+const np = import('../account/player.js?v=7').catch(() => null);
+// حساب محظور أو جلسة منتهية: يعود للصفحة الرئيسية قبل أن يبدأ
+np.then(m => { if (!m) return; const out = () => location.replace('../?next=mock'); m.on(() => { if (m.banned()) out(); }, () => {}); m.refresh().then(() => { if (!m.me) out(); }); });
 function report(s) {
   if (s.sent) return;
   if (!s.at) { s.id = s.id || crypto.randomUUID(); s.at = Math.min(Date.now(), s.end || Date.now()); save(); }

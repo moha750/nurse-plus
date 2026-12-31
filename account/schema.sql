@@ -12,7 +12,9 @@ create table public.players (
   name text not null check (char_length(name) between 2 and 30),
   admin boolean not null default false,    -- يرى صفحة الحسابات. يُفعَّل من لوحة قاعدة البيانات فقط
   created_at timestamptz not null default now(),
-  last_seen timestamptz not null default now()
+  last_seen timestamptz not null default now(),
+  banned_at timestamptz,                   -- حساب محظور: لا يدخل ولا يُحفظ له شيء، وسجله باقٍ
+  ban_reason text                          -- يظهر لصاحب الحساب
 );
 create index players_created_at on public.players (created_at);
 
@@ -100,7 +102,14 @@ create function np.clean_name(n text) returns text language sql immutable set se
 $$;
 
 create function np.player(t text) returns public.players language sql stable set search_path = '' as $$
-  select p from public.sessions s join public.players p on p.id = s.player_id where s.key = sha256(convert_to(coalesce(t, ''), 'UTF8'))
+  select p from public.sessions s join public.players p on p.id = s.player_id where s.key = sha256(convert_to(coalesce(t, ''), 'UTF8')) and p.banned_at is null
+$$;
+
+-- لماذا لم تُقبل الجلسة: انتهت، أو الحساب محظور
+create function np.denied(t text) returns jsonb language sql stable set search_path = '' as $$
+  select coalesce((select jsonb_build_object('error', 'banned', 'reason', p.ban_reason)
+    from public.sessions s join public.players p on p.id = s.player_id
+    where s.key = sha256(convert_to(coalesce(t, ''), 'UTF8')) and p.banned_at is not null), '{"error":"bad_session"}')
 $$;
 
 create function np.open_session(p public.players) returns jsonb language plpgsql volatile set search_path = '' as $$
@@ -125,6 +134,7 @@ begin
     return '{"error":"bad_password"}';
   end if;
   delete from public.misses where phone = v;
+  if p.banned_at is not null then return jsonb_build_object('error', 'banned', 'reason', p.ban_reason); end if;
   return np.open_session(p);
 end $$;
 
@@ -158,7 +168,7 @@ create function public.np_password(p_token text, p_old text, p_new text) returns
 language plpgsql volatile security definer set search_path = '' as $$
 declare p public.players := np.player(p_token);
 begin
-  if p.id is null then return '{"error":"bad_session"}'; end if;
+  if p.id is null then return np.denied(p_token); end if;
   if not np.pass_ok(p_new) then return '{"error":"weak"}'; end if;
   if not p.temp then
     if (select count(*) from public.misses where phone = p.phone and at > now() - interval '15 minutes') >= 8 then return '{"error":"slow"}'; end if;
@@ -175,7 +185,7 @@ create function public.np_rename(p_token text, p_name text) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
 declare v text := np.clean_name(p_name); p public.players := np.player(p_token);
 begin
-  if p.id is null then return '{"error":"bad_session"}'; end if;
+  if p.id is null then return np.denied(p_token); end if;
   if char_length(v) not between 2 and 30 then return '{"error":"bad_name"}'; end if;
   update public.players set name = v where id = p.id;
   return jsonb_build_object('name', v);
@@ -186,7 +196,7 @@ create function public.np_load(p_token text) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
 declare p public.players := np.player(p_token);
 begin
-  if p.id is null then return '{"error":"bad_session"}'; end if;
+  if p.id is null then return np.denied(p_token); end if;
   update public.players set last_seen = now() where id = p.id;
   return jsonb_build_object(
     'name', p.name, 'phone', p.phone, 'admin', p.admin, 'since', p.created_at,
@@ -217,7 +227,7 @@ create function public.np_sync(p_token text, p_events jsonb) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
 declare p public.players := np.player(p_token); e jsonb; r public.rounds; t timestamptz; k integer := 0;
 begin
-  if p.id is null then return '{"error":"bad_session"}'; end if;
+  if p.id is null then return np.denied(p_token); end if;
   if jsonb_typeof(p_events) is distinct from 'array' or jsonb_array_length(p_events) > 2500 or length(p_events::text) > 600000 then
     return '{"error":"bad_events"}';
   end if;
@@ -271,15 +281,15 @@ create function public.np_admin(p_token text) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
 declare p public.players := np.player(p_token);
 begin
-  if p.id is null then return '{"error":"bad_session"}'; end if;
+  if p.id is null then return np.denied(p_token); end if;
   if not p.admin then return '{"error":"not_admin"}'; end if;
   return jsonb_build_object(
-    'total', (select count(*) from public.players),
-    'week', (select count(*) from public.players where created_at > now() - interval '7 days'),
-    'active', (select count(*) from public.players where last_seen > now() - interval '7 days'),
+    'total', (select count(*) from public.players where banned_at is null),
+    'week', (select count(*) from public.players where created_at > now() - interval '7 days' and banned_at is null),
+    'active', (select count(*) from public.players where last_seen > now() - interval '7 days' and banned_at is null),
     -- لكل شخص: أسئلة اللعبة ومحاولاته فيها، واختباراته المكتملة ونتيجة آخرها
     'list', (select coalesce(jsonb_agg(to_jsonb(t) order by t.created_at desc), '[]') from (
-      select x.name, x.phone, x.created_at, x.last_seen, coalesce(a.seen, 0) seen, coalesce(a.tries, 0) tries, coalesce(a.good, 0) good,
+      select x.name, x.phone, x.created_at, x.last_seen, x.banned_at is not null banned, x.admin, coalesce(a.seen, 0) seen, coalesce(a.tries, 0) tries, coalesce(a.good, 0) good,
         coalesce(r.rounds, 0) rounds, coalesce(r.wins, 0) wins, coalesce(m.mocks, 0) mocks, coalesce(m.started, 0) started, m.last
       from public.players x
       left join (select player_id, count(distinct qid) seen, count(*) tries, count(*) filter (where ok) good from public.answers group by 1) a on a.player_id = x.id
@@ -291,17 +301,17 @@ begin
     -- لكل سؤال: [إجابات اللعبة، خطؤها، إجابات الاختبار، خطؤها]
     'q', (select coalesce(jsonb_object_agg(qid, jsonb_build_array(gt, gw, mt, mw)), '{}') from (
       select qid, sum(gt) gt, sum(gw) gw, sum(mt) mt, sum(mw) mw from (
-        select qid, count(*) gt, count(*) filter (where not ok) gw, 0 mt, 0 mw from public.answers group by qid
-        union all select g, 0, 0, count(*), 0 from public.mocks, unnest(good) g group by g
-        union all select b, 0, 0, count(*), count(*) from public.mocks, unnest(bad) b group by b) u group by qid) t),
+        select qid, count(*) gt, count(*) filter (where not ok) gw, 0 mt, 0 mw from public.answers where player_id not in (select id from public.players where banned_at is not null) group by qid
+        union all select g, 0, 0, count(*), 0 from public.mocks, unnest(good) g where player_id not in (select id from public.players where banned_at is not null) group by g
+        union all select b, 0, 0, count(*), count(*) from public.mocks, unnest(bad) b where player_id not in (select id from public.players where banned_at is not null) group by b) u group by qid) t),
     -- آخر 14 يومًا بتوقيت الرياض: كم شخصًا لعب، وكم شخصًا أكمل اختبارًا
     'days', (select jsonb_agg(jsonb_build_array(z.d::date, coalesce(g.n, 0), coalesce(m.n, 0)) order by z.d)
       from generate_series((now() at time zone 'Asia/Riyadh')::date - 13, (now() at time zone 'Asia/Riyadh')::date, interval '1 day') z(d)
       left join (select (a.at at time zone 'Asia/Riyadh')::date d, count(distinct a.player_id) n from public.answers a
           join public.rounds r on r.player_id = a.player_id and r.id = a.round_id
-          where a.at > now() - interval '15 days' and r.status <> 'import' group by 1) g on g.d = z.d::date
+          where a.at > now() - interval '15 days' and r.status <> 'import' and a.player_id not in (select id from public.players where banned_at is not null) group by 1) g on g.d = z.d::date
       left join (select (ended_at at time zone 'Asia/Riyadh')::date d, count(distinct player_id) n from public.mocks
-          where ended_at > now() - interval '15 days' group by 1) m on m.d = z.d::date));
+          where ended_at > now() - interval '15 days' and player_id not in (select id from public.players where banned_at is not null) group by 1) m on m.d = z.d::date));
 end $$;
 
 -- كلمة مرور مؤقتة لمن نسي كلمته، وتُخرجه من كل أجهزته
@@ -309,7 +319,7 @@ create function public.np_admin_reset(p_token text, p_phone text) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
 declare p public.players := np.player(p_token); x public.players; a constant text := '23456789abcdefghjkmnpqrstuvwxyz'; b bytea := extensions.gen_random_bytes(8); w text := '';
 begin
-  if p.id is null then return '{"error":"bad_session"}'; end if;
+  if p.id is null then return np.denied(p_token); end if;
   if not p.admin then return '{"error":"not_admin"}'; end if;
   select * into x from public.players where phone = np.clean_phone(p_phone);
   if x.id is null then return '{"error":"no_account"}'; end if;
@@ -321,6 +331,46 @@ begin
   return jsonb_build_object('password', w, 'name', x.name, 'phone', x.phone);
 end $$;
 
+-- سجل شخص واحد بكل تفاصيله
+create function public.np_admin_player(p_token text, p_phone text) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare p public.players := np.player(p_token); x public.players;
+begin
+  if p.id is null then return np.denied(p_token); end if;
+  if not p.admin then return '{"error":"not_admin"}'; end if;
+  select * into x from public.players where phone = np.clean_phone(p_phone);
+  if x.id is null then return '{"error":"no_account"}'; end if;
+  return jsonb_build_object('name', x.name, 'phone', x.phone, 'admin', x.admin, 'created_at', x.created_at, 'last_seen', x.last_seen,
+    'banned_at', x.banned_at, 'reason', x.ban_reason,
+    -- لكل سؤال في اللعبة: [محاولاته، صحيحها، هل آخر محاولة صحيحة]
+    'q', (select coalesce(jsonb_object_agg(qid, jsonb_build_array(tries, good, last)), '{}') from (
+        select qid, count(*) tries, count(*) filter (where ok) good, case when (array_agg(ok order by at desc, n desc))[1] then 1 else 0 end last
+        from public.answers where player_id = x.id group by qid) t),
+    'rounds', (select count(*) from public.rounds where player_id = x.id and status in ('win','caught','quit')),
+    'wins', (select count(*) from public.rounds where player_id = x.id and status = 'win'),
+    'recent', (select coalesce(jsonb_agg(to_jsonb(t) order by t.at desc), '[]') from (
+        select r.scope, cardinality(r.qids) total, r.status, r.ended_at at,
+          (select count(*) from public.answers a where a.player_id = x.id and a.round_id = r.id) done,
+          (select count(*) from public.answers a where a.player_id = x.id and a.round_id = r.id and a.ok) good
+        from public.rounds r where r.player_id = x.id and r.status in ('win','caught','quit') order by r.ended_at desc limit 20) t),
+    'mocks', (select coalesce(jsonb_agg(to_jsonb(t) order by t.started_at desc), '[]') from (
+        select started_at, ended_at, total, good, bad from public.mocks where player_id = x.id order by started_at desc limit 20) t));
+end $$;
+
+-- حظر حساب أو إرجاعه. لا يُحذف شيء من سجله، والرقم نفسه لا يستطيع أن يسجّل من جديد
+create function public.np_admin_ban(p_token text, p_phone text, p_ban boolean, p_reason text) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare p public.players := np.player(p_token); x public.players; w text := nullif(left(np.clean_name(p_reason), 160), '');
+begin
+  if p.id is null then return np.denied(p_token); end if;
+  if not p.admin then return '{"error":"not_admin"}'; end if;
+  select * into x from public.players where phone = np.clean_phone(p_phone);
+  if x.id is null then return '{"error":"no_account"}'; end if;
+  if x.admin then return '{"error":"is_admin"}'; end if;
+  update public.players set banned_at = case when p_ban then coalesce(banned_at, now()) end, ban_reason = case when p_ban then w end where id = x.id returning * into x;
+  return jsonb_build_object('phone', x.phone, 'banned_at', x.banned_at, 'reason', x.ban_reason);
+end $$;
+
 revoke all on all functions in schema np from public, anon, authenticated;
-revoke all on function public.np_login(text, text), public.np_signup(text, text, text), public.np_logout(text), public.np_password(text, text, text), public.np_rename(text, text), public.np_load(text), public.np_sync(text, jsonb), public.np_admin(text), public.np_admin_reset(text, text) from public, authenticated;
-grant execute on function public.np_login(text, text), public.np_signup(text, text, text), public.np_logout(text), public.np_password(text, text, text), public.np_rename(text, text), public.np_load(text), public.np_sync(text, jsonb), public.np_admin(text), public.np_admin_reset(text, text) to anon;
+revoke all on function public.np_login(text, text), public.np_signup(text, text, text), public.np_logout(text), public.np_password(text, text, text), public.np_rename(text, text), public.np_load(text), public.np_sync(text, jsonb), public.np_admin(text), public.np_admin_reset(text, text), public.np_admin_player(text, text), public.np_admin_ban(text, text, boolean, text) from public, authenticated;
+grant execute on function public.np_login(text, text), public.np_signup(text, text, text), public.np_logout(text), public.np_password(text, text, text), public.np_rename(text, text), public.np_load(text), public.np_sync(text, jsonb), public.np_admin(text), public.np_admin_reset(text, text), public.np_admin_player(text, text), public.np_admin_ban(text, text, boolean, text) to anon;

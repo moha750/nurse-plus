@@ -24,50 +24,69 @@ details{border-top:1px solid #eceade;padding:10px 2px}details:first-child{border
 form{display:flex;gap:8px;flex-wrap:wrap}input{font:600 17px Montserrat,Cairo,sans-serif;min-height:52px;padding:0 14px;border:2px solid #85826f;border-radius:14px;background:#fff;color:inherit;flex:1 1 200px;min-width:0}.do{font:700 16px Cairo,sans-serif;min-height:52px;padding:0 20px;border:0;border-radius:14px;background:#E8925A;color:#141414;cursor:pointer}.do:disabled{opacity:.6}:focus-visible{outline:3px solid #2D5FA8;outline-offset:2px}
 #r{font-weight:600;margin-top:10px}#r:empty{display:none}#r code{font:800 22px Montserrat,monospace;user-select:all;background:#F7F7F0;border-radius:8px;padding:2px 10px;direction:ltr;display:inline-block}
 .p{border-top:1px solid #eceade;padding:12px 2px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px}.p b{overflow-wrap:anywhere}.p small{color:var(--mut);font-size:14px;grid-column:1/-1}.p .x{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0 18px;font-size:15px}.e{color:var(--mut);padding:8px 0}
-</style></head><body><div class="w"><a href="../">رجوع للرئيسية</a><h1>إدارة نيرس بلس</h1><p id="s" role="status">لحظة…</p><div id="b" hidden>
-<nav><a href="#who">من لعب ومن اختبر</a><a href="#bad">أين تكثر الأخطاء</a><a href="#pw">كلمة مؤقتة</a><a href="#all">المسجّلون</a></nav>
+button.p{width:100%;font:inherit;color:inherit;background:none;border:0;border-top:1px solid #eceade;text-align:start;cursor:pointer}button.p:hover{background:#f7f6ee}.p small u{color:#2D5FA8;text-underline-offset:4px}
+.sum{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px;font-size:17px;line-height:1.65}.sum li{position:relative;padding-inline-start:18px}.sum li::before{content:"";position:absolute;inset-inline-start:0;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--g)}.sum .n{font-size:18px}
+.tagb{display:inline-block;background:#fbe9e6;color:#8c1f13;border-radius:99px;font-size:13.5px;font-weight:700;padding:0 10px;margin-inline-start:8px}
+.bk{font:700 16px Cairo,sans-serif;color:#2D5FA8;background:none;border:0;min-height:44px;padding:0;text-decoration:underline;text-underline-offset:5px;cursor:pointer}nav button{font:700 15px Cairo,sans-serif;min-height:44px;padding:0 14px;border-radius:99px;background:#fff;border:1px solid var(--ln);color:inherit;cursor:pointer}
+.box{background:#fbe9e6;border-radius:16px;padding:12px 16px;margin:12px 0 0}.box b{overflow-wrap:anywhere}.row{border-top:1px solid #eceade;padding:10px 2px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center}.row small{grid-column:1/-1;color:var(--mut);font-size:14px}.row .n{font-size:18px}
+.red{background:#b3261e;color:#fff}.lt{background:#fff;border:2px solid #85826f}#one h1{overflow-wrap:anywhere}label.f{display:block;font-weight:700;margin:6px 0}
+</style></head><body><div class="w"><div id="top0"><a href="../">رجوع للرئيسية</a><h1>إدارة نيرس بلس</h1></div><p id="s" role="status">لحظة…</p><div id="b" hidden>
+<nav><a href="#all">المسجّلون والحظر</a><a href="#who">من لعب ومن اختبر</a><a href="#bad">أين تكثر الأخطاء</a><a href="#pw">كلمة مؤقتة</a></nav>
 <div class="t"><div><b id="n"></b><span>كل الحسابات</span></div><div><b id="k"></b><span>جديدة آخر 7 أيام</span></div><div><b id="a"></b><span>دخلت آخر 7 أيام</span></div></div>
-<p class="s">قارن «كل الحسابات» بعدد من اشترى الكتيب في سلة. إذا زادت الحسابات كثيرًا، فالرابط ينتشر بين غير المشترين.</p>
+<p class="s">قارن «كل الحسابات» بعدد من اشترى الكتيب في سلة. إذا زادت الحسابات كثيرًا، فالرابط ينتشر بين غير المشترين. المحظورون لا يُحسبون في هذه الصفحة.</p>
 
-<section id="who"><h2>من لعب ومن اختبر</h2><p class="s">«اختبر» تعني أنه أكمل الاختبار التجريبي. اضغط أي سطر لترى أسماءهم.</p><div id="grp"></div>
+<section id="sum"><h2>الخلاصة</h2><ul class="sum" id="sl"></ul></section>
+
+<section id="who"><h2>من لعب ومن اختبر</h2><p class="s">«اختبر» تعني أكمل الاختبار التجريبي. اضغط أي سطر لترى الأسماء.</p><div id="grp"></div>
 <h3>اللعبة مقابل الاختبار</h3><table class="cmp"><thead><tr><th></th><th><i class="d dg"></i>اللعبة</th><th><i class="d dm"></i>الاختبار</th></tr></thead><tbody id="cmp"></tbody></table><p class="s" id="say" style="margin:14px 0 0"></p>
 <h3>النشاط في آخر 14 يومًا</h3><div class="lg"><span><i class="d dg"></i>أشخاص لعبوا</span><span><i class="d dm"></i>أشخاص أكملوا الاختبار</span></div><div class="ch" id="ch"></div><div class="xx" id="xx" aria-hidden="true"></div><p id="tip" role="status"></p></section>
 
-<section id="bad"><h2>أين تكثر الأخطاء</h2><p class="s">النسبة هي الإجابات الخاطئة من كل الإجابات. السؤال المتروك فارغًا في الاختبار لا يُحسب هنا.</p>
+<section id="bad"><h2>أين تكثر الأخطاء</h2><p class="s">كلما طال الشريط زاد الخطأ. مثلًا 30% تعني 30 إجابة خاطئة من كل 100. السؤال المتروك فارغًا في الاختبار لا يُحسب هنا.</p>
 <h3>حسب الفصل</h3><div class="lg"><span><i class="d dg"></i>اللعبة</span><span><i class="d dm"></i>الاختبار</span></div><div id="chap"></div>
 <h3>أصعب المواضيع</h3><div class="seg" id="src"><button type="button" data-v="all">الكل</button><button type="button" data-v="game">اللعبة</button><button type="button" data-v="mock">الاختبار</button></div><div id="top"></div><h3>أكثر الأسئلة خطأً</h3><p class="s">اضغط السؤال لترى إجابته الصحيحة وصفحته في الكتاب.</p><div id="qs"></div></section>
 
 <section id="pw"><h2>نسي أحدهم كلمة المرور؟</h2><p>تأكد أنه راسلك من رقمه المسجّل، ثم أصدر له كلمة مرور مؤقتة وأرسلها له. عند دخوله بها يُطلب منه فورًا أن يختار كلمة جديدة.</p>
 <form id="f"><input id="p" type="tel" inputmode="tel" maxlength="24" placeholder="رقم جواله" aria-label="رقم جواله"><button class="do">أصدر كلمة مؤقتة</button></form><p id="r" role="status"></p></section>
 
-<section id="all"><h2>المسجّلون</h2><div class="seg" id="flt" style="margin-top:12px"></div><input id="q" type="search" placeholder="ابحث بالاسم أو الرقم" aria-label="ابحث بالاسم أو الرقم" style="width:100%"><p class="s" id="cnt" style="margin:10px 0 4px"></p><div id="l"></div><button type="button" class="do" id="more" style="width:100%;margin-top:12px" hidden>أظهر المزيد</button></section>
-</div></div>
+<section id="all"><h2>المسجّلون</h2><p class="s">اضغط الاسم لترى سجله كاملًا، أو لتحظره.</p><div class="seg" id="flt" style="margin-top:12px"></div><input id="q" type="search" placeholder="ابحث بالاسم أو الرقم" aria-label="ابحث بالاسم أو الرقم" style="width:100%"><p class="s" id="cnt" style="margin:10px 0 4px"></p><div id="l"></div><button type="button" class="do" id="more" style="width:100%;margin-top:12px" hidden>أظهر المزيد</button></section>
+</div><div id="one" hidden></div></div>
 <script type="module">
-import * as Me from '../account/player.js?v=6';
+import * as Me from '../account/player.js?v=7';
 import {CHAPTERS} from '../game/catalog.js?v=5';
 const $=i=>document.getElementById(i),day=new Intl.DateTimeFormat('ar-u-nu-latn',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Riyadh'}),dm=new Intl.DateTimeFormat('ar-u-nu-latn',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
 const el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...k);return e;},num=x=>el('span','n',typeof x=='number'?x.toLocaleString('en'):x),pct=(a,b)=>b?Math.round(a/b*100):null,P=v=>num(v==null?'–':v+'%');
 const bar=(v,c)=>{const u=document.createElement('u');u.className=c;u.style.width=v+'%';return el('div','tr',u);};
 /* عدد ومعه اسمه بصيغته العربية الصحيحة */
 const cnt=(n,one,two,few,many)=>n==1?one:n==2?two:n.toLocaleString('en')+' '+(n%100>=3&&n%100<=10?few:many),people=n=>cnt(n,'شخص واحد','شخصان','أشخاص','شخصًا'),times=n=>cnt(n,'إجابة واحدة','إجابتان','إجابات','إجابة');
-const GR=[['all','الكل',()=>true],['both','لعب واختبر',x=>x.seen>0&&x.mocks>0],['game','لعب فقط',x=>x.seen>0&&!x.mocks],['mock','اختبر فقط',x=>!x.seen&&x.mocks>0],['none','لم يلعب ولم يكمل الاختبار',x=>!x.seen&&!x.mocks]];
+const IN=x=>!x.banned,GR=[['all','الكل',()=>true],['both','لعب واختبر',x=>x.seen>0&&x.mocks>0],['game','لعب فقط',x=>x.seen>0&&!x.mocks],['mock','اختبر فقط',x=>!x.seen&&x.mocks>0],['none','لم يلعب ولم يكمل الاختبار',x=>!x.seen&&!x.mocks],['ban','محظور',null]].map(([k,n,f])=>[k,n,f?x=>IN(x)&&f(x):x=>x.banned]);
 const MIN={all:10,game:10,mock:5},PASS=62.5;let D,fl='all',src='all',max=30;
 
-function list(){const q=$('q').value.trim().toLowerCase(),d=q.replace(/\D/g,'').replace(/^0/,''),ok=GR.find(g=>g[0]==fl)[2],r=D.list.filter(x=>ok(x)&&(!q||x.name.toLowerCase().includes(q)||d&&x.phone.includes(d)));
+function list(){const q=$('q').value.trim().toLowerCase(),d=q.replace(/\D/g,'').replace(/^0/,''),ok=q&&fl=='all'?()=>true:GR.find(g=>g[0]==fl)[2],r=D.list.filter(x=>ok(x)&&(!q||x.name.toLowerCase().includes(q)||d&&x.phone.includes(d)));
   $('flt').replaceChildren(...GR.map(([k,n,f])=>{const b=el('button','',n+' ',num(D.list.filter(f).length));b.type='button';b.setAttribute('aria-pressed',k==fl);b.onclick=()=>{fl=k;max=30;list();};return b;}));
   $('cnt').textContent=r.length?'':'لا يوجد أحد هنا.';$('more').hidden=r.length<=max;
-  $('l').replaceChildren(...r.slice(0,max).map(x=>el('div','p',el('b','',x.name),num(Me.local(x.phone)),
-    el('div','x',el('span','',el('i','d dg'),...(x.seen?[cnt(x.seen,'سؤال واحد','سؤالان','أسئلة','سؤالًا')+'، صحيحها ',P(pct(x.good,x.tries))]:['لم يلعب'])),
+  $('l').replaceChildren(...r.slice(0,max).map(x=>{const b=el('button','p',el('b','',x.name,...(x.banned?[el('span','tagb','محظور')]:[])),num(Me.local(x.phone)),
+    el('span','x',el('span','',el('i','d dg'),...(x.seen?[cnt(x.seen,'سؤال واحد','سؤالان','أسئلة','سؤالًا')+'، صحيحها ',P(pct(x.good,x.tries))]:['لم يلعب'])),
       el('span','',el('i','d dm'),...(x.mocks?['آخر درجة ',P(x.last),...(x.mocks>1?['، '+cnt(x.mocks,'','محاولتان','محاولات','محاولة')]:[])]:[x.started?'بدأ الاختبار ولم يكمله':'لم يختبر']))),
-    el('small','','سجّل '+day.format(new Date(x.created_at))+'، آخر دخول '+day.format(new Date(x.last_seen))))));}
+    el('small','','سجّل '+day.format(new Date(x.created_at))+'، آخر دخول '+day.format(new Date(x.last_seen))+'. ',el('u','','السجل الكامل')));b.type='button';b.onclick=()=>open(x.phone);return b;}));}
 
-function who(){const L=D.list,N=L.length;
-  $('grp').replaceChildren(...GR.slice(1).map(([k,n,f])=>{const c=L.filter(f).length,b=el('button','b',el('span','l',n),el('span','v',num(c)),bar(pct(c,N)||0,'dk'));b.type='button';b.onclick=()=>{fl=k;max=30;$('q').value='';list();$('all').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});};return b;}));
+/* نسبة بكلمات بسيطة: 7 من كل 10 */
+const ten=p=>p>=95?['كلها تقريبًا']:p<5?['أقل من ',num(1),' من كل ',num(10)]:[num(Math.min(9,Math.max(1,Math.round(p/10)))),' من كل ',num(10),' أسئلة تقريبًا'],li=(...k)=>el('li','',...k);
+const chOf=(Q,c)=>Q.filter(([k])=>k.split('.')[0]==c.id).map(x=>x[1]);
+/* الفصل الأكثر خطأً، إذا وُجدت فيه إجابات كافية */
+const worstCh=(Q,min)=>CHAPTERS.map(c=>{const[a,w]=add(chOf(Q,c),'all');return{ar:c.ar,a,p:w/a};}).filter(x=>x.a>=min&&x.p>0).sort((x,y)=>y.p-x.p)[0];
+function sum(){const L=D.list.filter(IN),Q=Object.entries(D.q),g=L.filter(x=>x.seen),m=L.filter(x=>x.mocks),t=g.reduce((s,x)=>s+x.tries,0),ok=g.reduce((s,x)=>s+x.good,0),c=worstCh(Q,30),h=topics(Q,'all',MIN.all)[0];
+  $('sl').replaceChildren(li('من ',num(L.length),' سجّلوا: لعب ',num(g.length),'، وأكمل الاختبار ',num(m.length),'، ولم يفعل أيًّا منهما ',num(L.filter(x=>!x.seen&&!x.mocks).length),'.'),
+    ...t?[li('في اللعبة يجيبون صح في ',...ten(ok/t*100),'.')]:[],...m.length?[li('في الاختبار نجح ',num(m.filter(x=>x.last>=PASS).length),' من ',num(m.length),'. النجاح يحتاج ',num(PASS+'%'),'.')]:[],
+    ...c?[li('أكثر فصل يخطئون فيه: ',el('b','',c.ar),'.')]:[],...h?[li('أصعب موضوع عليهم: ',el('b','n',h.name))]:[],...g.length+m.length<20?[li('العدد ما زال قليلًا، فلا تعتمد على هذه الأرقام الآن.')]:[]);}
+
+function who(){const L=D.list.filter(IN),N=L.length;
+  $('grp').replaceChildren(...GR.slice(1,-1).map(([k,n,f])=>{const c=L.filter(f).length,b=el('button','b',el('span','l',n),el('span','v',num(c)),bar(pct(c,N)||0,'dk'));b.type='button';b.onclick=()=>{fl=k;max=30;$('q').value='';list();$('all').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});};return b;}));
   const g=L.filter(x=>x.seen>0),m=L.filter(x=>x.mocks>0),sum=(a,k)=>a.reduce((s,x)=>s+x[k],0),avg=a=>a.length?Math.round(sum(a,'last')/a.length):null,pass=m.filter(x=>x.last>=PASS).length;
   const row=(t,a,b)=>el('tr','',el('td','',t),el('td','',a),el('td','',b));
-  $('cmp').replaceChildren(row('الأشخاص',num(g.length),num(m.length)),row('جولات أو اختبارات مكتملة',num(sum(g,'rounds')),num(sum(m,'mocks'))),row('متوسط الإجابات الصحيحة',P(pct(sum(g,'good'),sum(g,'tries'))),P(avg(m))),row('فوز أو نجاح',P(pct(sum(g,'wins'),sum(g,'rounds'))),P(pct(pass,m.length))));
+  $('cmp').replaceChildren(row('عدد الأشخاص',num(g.length),num(m.length)),row('كم مرة لعبوا أو اختبروا',num(sum(g,'rounds')),num(sum(m,'mocks'))),row('الإجابات الصحيحة',P(pct(sum(g,'good'),sum(g,'tries'))),P(avg(m))),row('فازوا أو نجحوا',P(pct(sum(g,'wins'),sum(g,'rounds'))),P(pct(pass,m.length))));
   const I=t=>'\u2066'+t+'\u2069',A=m.filter(x=>x.seen>0),B=m.filter(x=>!x.seen);
-  $('say').textContent='في الاختبار تُحسب آخر محاولة لكل شخص، والنجاح من '+I('62.5%')+'.'+(A.length&&B.length?` متوسط درجة الاختبار ${I(avg(A)+'%')} لمن لعب أيضًا (${people(A.length)})، و${I(avg(B)+'%')} لمن لم يلعب (${people(B.length)}).`+(Math.min(A.length,B.length)<10?' العدد ما زال قليلًا للحكم.':''):'');}
+  const d=A.length&&B.length?avg(A)-avg(B):0;
+  $('say').textContent='الفوز يُحسب لكل جولة، والنجاح لآخر اختبار لكل شخص.'+(A.length&&B.length?` من لعبوا أيضًا أخذوا في الاختبار ${I(avg(A)+'%')} في المتوسط (${people(A.length)})، ومن لم يلعبوا ${I(avg(B)+'%')} (${people(B.length)}). `+(Math.min(A.length,B.length)<10?'العدد ما زال قليلًا للحكم.':Math.abs(d)<3?'الفرق بينهم بسيط.':d>0?'أي أن درجات من لعبوا أعلى.':'أي أن درجات من لعبوا أقل.'):'');}
 
 function days(){const M=Math.max(1,...D.days.map(d=>Math.max(d[1],d[2]))),step=[1,2,5,10,20,50,100,200,500,1000,2000].find(s=>M/s<=4)||5000,top=Math.ceil(M/step)*step;
   const say=d=>{$('tip').replaceChildren(dm.format(new Date(d[0]))+': ',el('i','d dg'),'لعب ',num(d[1]),'، ',el('i','d dm'),'اختبر ',num(d[2]));};
@@ -78,21 +97,63 @@ function days(){const M=Math.max(1,...D.days.map(d=>Math.max(d[1],d[2]))),step=[
 /* إجابات وأخطاء مجموعة أسئلة من مصدر */
 const take=(v,s)=>s=='game'?[v[0],v[1]]:s=='mock'?[v[2],v[3]]:[v[0]+v[2],v[1]+v[3]];
 const add=(ids,s)=>ids.reduce((t,v)=>{const x=take(v,s);return[t[0]+x[0],t[1]+x[1]];},[0,0]);
-function chapters(){const Q=Object.entries(D.q);
-  $('chap').replaceChildren(...CHAPTERS.map(c=>{const v=Q.filter(([k])=>k.split('.')[0]==c.id).map(x=>x[1]),r=[['game','dg'],['mock','dm']].map(([s,k])=>{const[a,w]=add(v,s),p=pct(w,a),d=el('div','',bar(p||0,k),el('span','v',P(p)));d.title=times(a);return d;});return el('div','b',el('span','l',c.ar),el('span',''),el('div','two',...r));}));}
+function chapters(Q,to){to.replaceChildren(...CHAPTERS.map(c=>{const v=chOf(Q,c),r=[['game','dg'],['mock','dm']].map(([s,k])=>{const[a,w]=add(v,s),p=pct(w,a),d=el('div','',bar(p||0,k),el('span','v',P(p)));d.title=times(a);return d;});return el('div','b',el('span','l',c.ar),el('span',''),el('div','two',...r));}));}
 const book={},load1=c=>book[c]??=fetch(`../game/data/ch${c}.json`).then(r=>r.json()).then(a=>Object.fromEntries(a.map(x=>[x.id,x])));
-async function worst(){const s=src,cls={all:'dk',game:'dg',mock:'dm'}[s],Q=Object.entries(D.q);[...$('src').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==s));
-  const T=CHAPTERS.flatMap(c=>c.topics.map(([id,name,len,from])=>{const v=Q.filter(([k])=>{const[a,b]=k.split('.').map(Number);return a==c.id&&b>=from&&b<from+len;}).map(x=>x[1]),[a,w]=add(v,s);return{name,ar:c.ar,a,w};})).filter(t=>t.a>=MIN[s]&&t.w).sort((x,y)=>y.w/y.a-x.w/x.a||y.a-x.a).slice(0,8);
-  const none=()=>el('p','e','لا توجد إجابات كافية بعد.');
-  $('top').replaceChildren(...T.length?T.map(t=>{const l=el('span','l',el('span','en',t.name));l.append(el('br'),el('small','s',t.ar+'، '+times(t.a)));return el('div','b',l,el('span','v',P(pct(t.w,t.a))),bar(pct(t.w,t.a),cls));}):[none()]);
+const topics=(Q,s,min)=>CHAPTERS.flatMap(c=>c.topics.map(([id,name,len,from])=>{const v=Q.filter(([k])=>{const[a,b]=k.split('.').map(Number);return a==c.id&&b>=from&&b<from+len;}).map(x=>x[1]),[a,w]=add(v,s);return{name,ar:c.ar,a,w};})).filter(t=>t.a>=min&&t.w).sort((x,y)=>y.w/y.a-x.w/x.a||y.a-x.a);
+const none=t=>el('p','e',t||'لا توجد إجابات كافية بعد.');
+const topRows=(T,cls)=>T.length?T.map(t=>{const l=el('span','l',el('span','en',t.name));l.append(el('br'),el('small','s',t.ar+'، '+times(t.a)));return el('div','b',l,el('span','v',P(pct(t.w,t.a))),bar(pct(t.w,t.a),cls));}):[none()];
+/* W: [رقم السؤال، إجاباته، أخطاؤه، ملاحظة] */
+async function qRows(W){const B=Object.assign({},...await Promise.all([...new Set(W.map(x=>x[0].split('.')[0]))].map(load1)));
+  return W.map(([k,a,w,note])=>{const x=B[k],c=[].concat(x.k).map(i=>x.o[i]).join(' · ');return el('details','',el('summary','',el('span','pc n',pct(w,a)+'%'),el('span','en',x.q),el('small','',`أخطأ فيه ${w.toLocaleString('en')} من ${a==2?'إجابتين':times(a)}`+(note||''))),el('div','an',el('div','en',c),el('small','','صفحة '+x.p+' في الكتاب')));});}
+async function worst(){const s=src,Q=Object.entries(D.q);[...$('src').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==s));
+  $('top').replaceChildren(...topRows(topics(Q,s,MIN[s]).slice(0,8),{all:'dk',game:'dg',mock:'dm'}[s]));
   const W=Q.map(([k,v])=>[k,...take(v,s)]).filter(x=>x[1]>=5&&x[2]).sort((x,y)=>y[2]/y[1]-x[2]/x[1]||y[2]-x[2]).slice(0,10);
   if(!W.length)return $('qs').replaceChildren(none());
-  let B;try{B=Object.assign({},...await Promise.all([...new Set(W.map(x=>x[0].split('.')[0]))].map(load1)));}catch{return $('qs').replaceChildren(el('p','e',Me.WHY.offline));}if(s!=src)return;
-  $('qs').replaceChildren(...W.map(([k,a,w])=>{const x=B[k],c=[].concat(x.k).map(i=>x.o[i]).join(' · ');return el('details','',el('summary','',el('span','pc n',pct(w,a)+'%'),el('span','en',x.q),el('small','',`أخطأ فيه ${w.toLocaleString('en')} من ${times(a)}`)),el('div','an',el('div','en',c),el('small','','صفحة '+x.p+' في الكتاب')));}));}
+  let r;try{r=await qRows(W);}catch{r=[none(Me.WHY.offline)];}if(s==src)$('qs').replaceChildren(...r);}
 
+/* ---------- سجل شخص واحد ---------- */
+const when=new Intl.DateTimeFormat('ar-u-nu-latn',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit',timeZone:'Asia/Riyadh'}),W8=d=>when.format(new Date(d));
+const HOW={win:'أكملها وفاز',caught:'خسر، لحقت به المشرفة',quit:'أوقفها قبل نهايتها'},scope=s=>s.ids?'مراجعة أخطائه':s.topic?CHAPTERS.flatMap(c=>c.topics).find(t=>t[0]==s.topic)?.[1]||'موضوع':s.ch?CHAPTERS.find(c=>c.id==s.ch)?.ar||'فصل':'كل الأسئلة';
+const WHYB=['لم نجد طلب شراء لهذا الرقم','الحساب يستخدمه أكثر من شخص'];
+let back=0,asked=0;
+function open(phone){back=scrollY;history.pushState({p:phone},'');person(phone);}
+function close(){if($('one').hidden)return;asked++;$('one').hidden=true;$('one').replaceChildren();$('top0').hidden=$('b').hidden=false;scrollTo(0,back);}
+addEventListener('popstate',e=>e.state?.p?person(e.state.p):close());
+const sec=(id,t,...k)=>{const s=el('section','',el('h2','',t),...k);s.id=id;return s;},btn=(c,t,f)=>{const b=el('button',c,t);b.type='button';b.onclick=f;return b;};
+/* قائمة تظهر منها n ثم «أظهر المزيد» */
+function some(rows,n){const d=el('div','',...rows.slice(0,n));if(rows.length>n){const m=btn('do lt','أظهر الكل ('+rows.length.toLocaleString('en')+')',()=>{m.remove();d.append(...rows.slice(n));});m.style.cssText='width:100%;margin-top:12px';d.append(m);}return d;}
+async function person(phone){const me=++asked,O=$('one');$('top0').hidden=$('b').hidden=true;O.hidden=false;const bk=btn('bk','رجوع للقائمة',()=>history.back());O.replaceChildren(bk,el('p','','لحظة…'));scrollTo(0,0);bk.focus({preventScroll:true});
+  let x;try{x=await Me.person(phone);}catch{x={error:'offline'};}if(me!=asked)return;
+  if(x.error=='bad_session'||x.error=='banned')return location.replace('../');if(x.error)return void O.replaceChildren(bk,el('p','e',Me.WHY[x.error]||Me.WHY.offline));
+  const Z={};let tries=0,good=0;for(const[k,[t,g,l]]of Object.entries(x.q)){Z[k]=[t,t-g,0,0,l];tries+=t;good+=g;}
+  const M=x.mocks.filter(m=>m.ended_at&&m.total);for(const m of M){for(const k of m.good)(Z[k]??=[0,0,0,0])[2]++;for(const k of m.bad){const v=Z[k]??=[0,0,0,0];v[2]++;v[3]++;}}
+  const Q=Object.entries(Z),seen=Object.keys(x.q).length,sc=m=>Math.round(m.good.length/m.total*1000)/10,c=worstCh(Q,5),J=(id,t)=>btn('',t,()=>$(id).scrollIntoView());
+  const head=[bk,el('h1','',x.name,...(x.banned_at?[el('span','tagb','محظور')]:[]))],wa=el('a','','واتساب');wa.href='https://wa.me/'+x.phone;wa.target='_blank';wa.rel='noopener';
+  head.push(el('p','',num(Me.local(x.phone)),' · ',wa),el('p','s','سجّل '+W8(x.created_at)+'، وآخر دخول '+W8(x.last_seen)));
+  if(x.banned_at)head.push(el('div','box','محظور منذ '+W8(x.banned_at)+'.',...(x.reason?[' السبب: ',el('b','',x.reason)]:[' بلا سبب مكتوب.'])));
+  const S=el('ul','sum',tries?li('لعب ',cnt(x.rounds,'جولة واحدة','جولتين','جولات','جولة'),x.rounds?[' وفاز في ',x.wins?x.wins.toLocaleString('en'):'لا شيء منها'].join(''):'','، ومرّ على ',num(seen),' من ',num(1684),' سؤالًا.'):li('لم يلعب بعد.'),...tries?[li('في اللعبة يجيب صح في ',...ten(good/tries*100),'.')]:[],
+    M.length?li('آخر درجة له في الاختبار ',num(sc(M[0])+'%'),sc(M[0])>=PASS?'، وهي درجة نجاح.':'، وهي أقل من درجة النجاح ('+'\u2066'+PASS+'%\u2069).'):li(x.mocks.length?'بدأ الاختبار ولم يكمله.':'لم يختبر بعد.'),...c?[li('أكثر فصل يخطئ فيه: ',el('b','',c.ar),'.')]:[]);
+  const parts=[sec('p0','الخلاصة',S)];
+  if(x.mocks.length)parts.push(sec('p1','اختباراته',some(x.mocks.map(m=>m.ended_at?el('div','row',el('b','',W8(m.ended_at)),num(sc(m)+'%'),el('small','',(sc(m)>=PASS?'ناجح':'لم ينجح')+'، '+`صحيحة ${m.good.length}، خاطئة ${m.bad.length}، متروكة ${m.total-m.good.length-m.bad.length}`)):el('div','row',el('b','',W8(m.started_at)),el('span','','لم يكمله'))),5)));
+  if(x.recent.length)parts.push(sec('p2','جولاته في اللعبة',el('p','s',x.rounds>x.recent.length?'آخر '+x.recent.length+' جولة.':'الأحدث أولًا.'),some(x.recent.map(r=>{const n=scope(r.scope);return el('div','row',el('b',/^[\x00-\x7f]+$/.test(n)?'n':'',n),num(r.good+' / '+r.done),el('small','',HOW[r.status]+'، '+W8(r.at)+'، '+(r.done<r.total?`أجاب عن ${r.done} من ${r.total}`:'أجاب عن كل الأسئلة')));}),5)));
+  const W=Q.map(([k,v])=>[k,...take(v,'all'),v[0]&&v[1]&&v[4]?'، ثم أجابه صح آخر مرة في اللعبة':'']).filter(q=>q[2]).sort((a,b)=>b[2]-a[2]||b[2]/b[1]-a[2]/a[1]);
+  if(Q.length){const ch=el('div'),qs=el('div','',none('لحظة…')),lg=el('div','lg',el('span','',el('i','d dg'),'اللعبة'),el('span','',el('i','d dm'),'الاختبار'));chapters(Q,ch);
+    parts.push(sec('p3','أين يخطئ',el('p','s','كلما طال الشريط زاد خطؤه.'),lg,ch,el('h3','','أصعب المواضيع عليه'),...topRows(topics(Q,'all',3).slice(0,5),'dk')),sec('p4','الأسئلة التي أخطأ فيها',el('p','s',W.length?'عددها '+W.length.toLocaleString('en')+'. اضغط السؤال لترى إجابته الصحيحة وصفحته في الكتاب.':'لم يخطئ في أي سؤال.'),qs));
+    W.length?qRows(W).then(r=>qs.replaceChildren(some(r,10)),()=>qs.replaceChildren(none(Me.WHY.offline))):qs.remove();}
+  parts.push(account(x));O.replaceChildren(...head,el('nav','',...[['p1','الاختبارات'],['p2','الجولات'],['p3','أين يخطئ'],['p4','أخطاؤه'],['p5',x.admin?'الحساب':x.banned_at?'إرجاع الحساب':'حظر الحساب']].filter(([i])=>parts.some(s=>s.id==i)).map(([i,t])=>J(i,t))),...parts);}
+/* الحظر والإرجاع وكلمة المرور المؤقتة */
+function account(x){if(x.admin)return sec('p5','الحساب',el('p','s','هذا حساب إدارة، فلا يُحظر من هنا.'));
+  const R=el('p','e');R.setAttribute('role','status');R.style.padding='10px 0 0';
+  const act=(b,on,why)=>async()=>{b.disabled=true;R.textContent='لحظة…';let r;try{r=await Me.setBan(x.phone,on,why());}catch{r={error:'offline'};}if(r.error){b.disabled=false;R.textContent=Me.WHY[r.error]||Me.WHY.offline;return;}try{D=await Me.accounts();render();}catch{}person(x.phone);};
+  if(x.banned_at){const b=btn('do','أرجِع الحساب');b.onclick=act(b,false,()=>'');return sec('p5','إرجاع الحساب',el('p','s','يعود الحساب بسجله كاملًا، ويدخل صاحبه برقمه وكلمة مروره كما كان.'),b,R);}
+  const i=el('input'),l=el('label','f','سبب الحظر، ويظهر لصاحب الحساب');i.id='why';l.htmlFor='why';i.maxLength=160;i.placeholder='اختر سببًا أو اكتبه';i.style.cssText='width:100%;font-family:Cairo,sans-serif';
+  const seg=el('div','seg',...WHYB.map(t=>btn('',t,()=>{i.value=t;}))),b=btn('do red','احظر الحساب');b.style.marginTop='12px';b.onclick=act(b,true,()=>i.value);
+  return sec('p5','حظر الحساب',el('p','s','يخرج فورًا من اللعبة والاختبار، ولا يستطيع الدخول ولا التسجيل بهذا الرقم. سجله يبقى محفوظًا، وتستطيع إرجاعه متى شئت.'),l,seg,i,b,R);}
+
+function render(){for(const[i,k]of[['n','total'],['k','week'],['a','active']])$(i).textContent=D[k].toLocaleString('en');const Q=Object.entries(D.q);sum();who();days();chapters(Q,$('chap'));worst();list();}
 async function load(){if(!Me.me)return location.replace('../');try{D=await Me.accounts();}catch{$('s').textContent=Me.WHY.offline;return;}
-  if(D.error=='bad_session')return location.replace('../');if(D.error){$('s').textContent='هذه الصفحة لإدارة نيرس بلس فقط.';return;}
-  $('s').textContent='';$('b').hidden=false;for(const[i,k]of[['n','total'],['k','week'],['a','active']])$(i).textContent=D[k].toLocaleString('en');who();days();chapters();worst();list();}
+  if(D.error=='bad_session'||D.error=='banned')return location.replace('../');if(D.error){$('s').textContent='هذه الصفحة لإدارة نيرس بلس فقط.';return;}
+  $('s').textContent='';$('b').hidden=false;render();if(history.state?.p)person(history.state.p);}
 $('src').onclick=e=>{const v=e.target.dataset.v;if(v){src=v;worst();}};
 $('more').onclick=()=>{max+=100;list();};$('q').oninput=()=>{max=30;list();};$('f').onsubmit=async e=>{e.preventDefault();const b=$('f').lastElementChild,R=$('r');b.disabled=true;R.textContent='لحظة…';let x;try{x=await Me.reissue($('p').value);}catch{x={error:'offline'};}b.disabled=false;
   if(x.error){R.textContent=x.error=='no_account'?'لا يوجد حساب بهذا الرقم.':x.error=='is_admin'?'هذا حساب إدارة، ولا تُغيَّر كلمته من هنا.':Me.WHY[x.error]||Me.WHY.offline;return;}
